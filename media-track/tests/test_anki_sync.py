@@ -69,3 +69,17 @@ def test_log_card_auto_registers_missing_episode_row(tmp_path: Path):
             ("aikuiset_s01e01",),
         ).fetchone()
     assert row is not None
+
+
+def test_ensure_raw_video_link_creates_symlink_for_resumed_runs(tmp_path: Path):
+    from fi_media.cli import _ensure_raw_video_link
+
+    ep_dir = tmp_path / "episodes" / "aikuiset_s01e02"
+    src_mp4 = tmp_path / "Aikuiset_S01E02_Offline [1-4438405].mp4"
+    src_mp4.write_bytes(b"fake-mp4")
+
+    resolved = _ensure_raw_video_link(ep_dir, src_mp4)
+    assert resolved == src_mp4.resolve()
+    linked = ep_dir / "raw" / src_mp4.name
+    assert linked.is_symlink()
+    assert linked.resolve() == src_mp4.resolve()

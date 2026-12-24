@@ -15,28 +15,32 @@ A local-first, resumable Python + Agent-in-the-Loop pipeline (`fi-pipe`) that tu
 ## Setup (Apple Silicon M4 Pro, Python 3.12)
 
 ```bash
+brew install libvoikko webp yt-dlp ffmpeg
 cd media-track
 uv sync --python 3.12 --extra mlx --extra dev
 
-# Initialize SQLite ledger, seed top 3,000 Finnish wordfreq lemmas, and harvest mature Anki cards
+# Verify environment (including libvoikko), initialize SQLite ledger, seed top 3,000 Finnish lemmas, and harvest mature Anki cards
 uv run fi-pipe init
 ```
 
 ## Quick Workflow (One Resumable Command — Zero API Keys)
 
-Drop or symlink your video into `media-track/episodes/<episode_id>/raw/` and run the single resumable orchestrator ([AGENT_WORKFLOW.md](AGENT_WORKFLOW.md)):
+Pass `--video` on the first run (auto-symlinks into `media-track/episodes/<ep>/raw/`) and run the single resumable orchestrator ([AGENT_WORKFLOW.md](AGENT_WORKFLOW.md)):
 
 ```bash
 cd media-track
 
-# Repeat after completing each prompted JSON gate (Stage 2 puhekieli/diff -> Stage 3 MWE -> Stage 4 guide):
-uv run fi-pipe run -e aikuiset_s01e01
+# First run (auto-symlinks raw video, fetches Yle subs, runs MLX Whisper, pauses at Stage 2):
+uv run fi-pipe run -e aikuiset_s01e02 --video "/path/to/Aikuiset_S01E02_Offline [1-4438405].mp4"
 
-# After reviewing curation/review_queue_episode.yaml:
-uv run fi-pipe run -e aikuiset_s01e01 --from-yaml
+# Repeat after completing each prompted JSON gate (Stage 2 puhekieli/diff -> Stage 3 MWE -> Stage 4 guide):
+uv run fi-pipe run -e aikuiset_s01e02
+
+# After reviewing curation/review_queue_episode.yaml (add --apkg to also emit an offline backup):
+uv run fi-pipe run -e aikuiset_s01e02 --from-yaml --apkg
 
 # Preview Hub, Public Notes & Local Episode Workbook on one local HTTP origin:
-uv run fi-pipe serve -e aikuiset_s01e01 --open
+uv run fi-pipe serve -e aikuiset_s01e02 --open
 ```
 
 ## Learner Modes (`config.yaml`)

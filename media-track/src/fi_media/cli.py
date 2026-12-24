@@ -13,8 +13,8 @@ from rich.table import Table
 
 from fi_media.config import LearnerMode, load_config
 from fi_media.db import LedgerDB
-from fi_media.models import ShardedTaskManifest, Stage4GuideManifest, TaskShardRef
-from fi_media.pos_map import FinnishFrequencyIndex, FinnishLemmatizer
+from fi_media.models import ShardedTaskManifest, Stage4GuideManifest, TaskShardRef, WhisperXDocument
+from fi_media.pos_map import FinnishFrequencyIndex, FinnishLemmatizer, get_voikko
 from fi_media.stage1_asr import (
     extract_audio_and_embedded_srt,
     run_colab_batch,
@@ -98,6 +98,13 @@ def init(
         cfg.anki.ankiconnect_url if anki_ok else "Auto-launches Anki on sync/export (--apkg works anytime)",
     )
 
+    voikko = get_voikko()
+    checks.add_row(
+        "libvoikko (fi FST)",
+        "[green]OK[/green]" if voikko.available else "[yellow]MISSING[/yellow]",
+        "deterministic Finnish morphology active" if voikko.available else "Run `brew install libvoikko`",
+    )
+
     lemmatizer = FinnishLemmatizer(cfg.nlp.spacy_model)
     spacy_ok = False
     try:
@@ -151,6 +158,18 @@ def sync_known() -> None:
     )
 
 
+def _ensure_raw_video_link(ep_dir: Path, video: Path) -> Path:
+    """Symlink an externally supplied --video into episodes/<ep>/raw/ so resumed runs keep full video/WebP access."""
+    resolved = video.resolve()
+    raw_dir = ep_dir / "raw"
+    raw_dir.mkdir(parents=True, exist_ok=True)
+    if _find_source_video(ep_dir) is None:
+        link_path = raw_dir / resolved.name
+        if not link_path.exists() and not link_path.is_symlink():
+            link_path.symlink_to(resolved)
+    return resolved
+
+
 @app.command()
 def ingest(
     episode: str = typer.Option(..., "--episode", "-e", help="Episode identifier, e.g. aikuiset_s01e01"),
@@ -168,6 +187,7 @@ def ingest(
     ep_dir = cfg.episode_dir(episode)
     work_dir = ep_dir / "work"
     work_dir.mkdir(parents=True, exist_ok=True)
+    video = _ensure_raw_video_link(ep_dir, video)
     offset = start_offset if start_offset is not None else cfg.asr.start_offset_sec
 
     audio_flac, resolved_srt, duration_sec = extract_audio_and_embedded_srt(
@@ -538,6 +558,8 @@ def run_episode_pipeline(
     scope_flag = f" --chunk {scope_idx}" if scope_idx > 0 else ""
 
     # Stage 1: Ingest (ASR + auto-fetch Yle subs)
+    if video is not None and video.exists():
+        video = _ensure_raw_video_link(ep_dir, video)
     wx_path = work_dir / "whisperx.json"
     if not wx_path.exists():
         resolved_video = video or _find_source_video(ep_dir)
@@ -568,6 +590,17 @@ def run_episode_pipeline(
             status="ingested",
         )
         console.print(f"[green]Stage 1 complete:[/green] {len(doc.segments)} segments ({len(doc.chunks)} act(s)).")
+    else:
+        existing_wx = WhisperXDocument.model_validate_json(wx_path.read_text(encoding="utf-8"))
+        found_video = video or _find_source_video(ep_dir)
+        LedgerDB(cfg.db_path).upsert_episode(
+            episode_id=episode,
+            source_video=str(found_video.resolve()) if found_video else "",
+            asr_backend=existing_wx.backend,
+            diarized=existing_wx.diarized,
+            chunk_count=len(existing_wx.chunks),
+            status="active",
+        )
 
     # Stage 2: Subtitle + Puhekieli Diff Adjudication
     aligned_path = work_dir / "aligned_lines.json"

@@ -8,7 +8,7 @@ Builds copyright-safe public Finnish Media Immersion study workbooks under `medi
 3. Rebuilds `media-notes/catalog.js` so root `index.html` renders all guides dynamically.
 
 Usage:
-  uv run --with edge-tts python3 scripts/build_media_notes.py aikuiset-s01e01
+  uv run --directory media-track python ../scripts/build_media_notes.py aikuiset-s01e01
 """
 
 from __future__ import annotations
@@ -299,15 +299,16 @@ def build_audio_and_payload(mod) -> tuple[list[tuple[str, str, str, str]], dict]
 
 async def synthesize_all(jobs: list[tuple[str, str, str, str]], audio_dir: Path) -> tuple[int, int]:
     audio_dir.mkdir(parents=True, exist_ok=True)
-    sem = asyncio.Semaphore(3)
+    sem = asyncio.Semaphore(4)
     total = len(jobs)
     generated = 0
     reused = 0
+    fallbacks = 0
     done = 0
     t0 = time.time()
 
     async def _one(filename: str, text: str, voice_code: str, rate: str) -> None:
-        nonlocal generated, reused, done
+        nonlocal generated, reused, fallbacks, done
         out = audio_dir / filename
         if out.exists() and out.stat().st_size > 1000:
             reused += 1
@@ -317,27 +318,31 @@ async def synthesize_all(jobs: list[tuple[str, str, str, str]], audio_dir: Path)
         spoken = prepare_tts_text(text)
         tmp = out.with_suffix(".mp3.tmp")
         async with sem:
-            for attempt in range(5):
-                active_voice = VOICES["F"] if (attempt >= 3 and voice_code == "M") else voice
+            for attempt in range(4):
+                used_fallback = attempt >= 2 and voice_code == "M"
+                active_voice = VOICES["F"] if used_fallback else voice
                 try:
                     comm = edge_tts.Communicate(text=spoken, voice=active_voice, rate=rate)
-                    await comm.save(str(tmp))
+                    await asyncio.wait_for(comm.save(str(tmp)), timeout=16.0)
                     if tmp.exists() and tmp.stat().st_size > 500:
                         tmp.replace(out)
                         generated += 1
+                        if used_fallback:
+                            fallbacks += 1
                         done += 1
-                        if done % 25 == 0 or done == total:
+                        if done % 20 == 0 or done == total:
+                            fb_note = f" fallback_f={fallbacks}" if fallbacks else ""
                             print(
-                                f"  [audio {done}/{total}] generated={generated} reused={reused} ({time.time() - t0:.1f}s)",
+                                f"  [audio {done}/{total}] generated={generated} reused={reused}{fb_note} ({time.time() - t0:.1f}s)",
                                 flush=True,
                             )
-                        await asyncio.sleep(0.15)
+                        await asyncio.sleep(0.1)
                         return
                 except Exception:
                     tmp.unlink(missing_ok=True)
-                    if attempt == 4:
+                    if attempt == 3:
                         raise
-                    await asyncio.sleep(1.5 * (attempt + 1))
+                    await asyncio.sleep(0.7 * (attempt + 1))
 
     await asyncio.gather(*(_one(f, t, v, r) for f, t, v, r in jobs))
     return generated, reused

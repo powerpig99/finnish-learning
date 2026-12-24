@@ -147,15 +147,28 @@ class VoikkoAnalyzer:
 
     def lemmatize_token(self, surface: str, ud_pos: str) -> tuple[str | None, str | None]:
         """Return (baseform, refined_ud_pos) matching spaCy's UD POS when Voikko recognizes `surface`."""
-        analyses = self.analyze(surface)
+        clean_surface = (surface or "").strip("-–—«»\"'’ ")
+        analyses = self.analyze(clean_surface)
         if not analyses:
             return None, None
-        preferred_classes = UD_TO_VOIKKO_CLASSES.get(ud_pos.upper(), set())
+        up_pos = ud_pos.upper()
+        preferred_classes = UD_TO_VOIKKO_CLASSES.get(up_pos, set())
         chosen = None
         for a in analyses:
             if a.get("CLASS") in preferred_classes:
                 chosen = a
                 break
+        # Finnish -nut/-nyt/-lut/-lyt participles (e.g. "luullut", "mennyt", "ajatellut") are
+        # returned by Voikko as CLASS="laatusana" with past_passive BEFORE past_active.
+        # When spaCy tags the token as VERB/AUX, prefer past_active before past_passive.
+        if chosen is None and up_pos in {"VERB", "AUX"}:
+            for p_type in ("past_active", "past_passive"):
+                for a in analyses:
+                    if a.get("CLASS") == "laatusana" and a.get("PARTICIPLE") == p_type:
+                        chosen = a
+                        break
+                if chosen is not None:
+                    break
         if chosen is None:
             # Prefer non-proper-noun lexical analysis when spaCy tagged a content word
             for a in analyses:
@@ -167,15 +180,38 @@ class VoikkoAnalyzer:
 
         bf = clean_finnish_lemma(chosen.get("BASEFORM", ""))
         v_cls = chosen.get("CLASS", "")
-        # Resolve Finnish past-active participles (e.g. "tapailleet" -> "tapaillut" -> "tapailla")
-        if ud_pos == "VERB" and v_cls == "laatusana" and chosen.get("PARTICIPLE") == "past_active":
-            resolved_verb = self._participle_to_verb_infinitive(bf)
+        participle_kind = chosen.get("PARTICIPLE", "")
+        if up_pos in {"VERB", "AUX"} and v_cls == "laatusana" and participle_kind in {"past_active", "past_passive"}:
+            resolved_verb: str | None = None
+            if participle_kind == "past_active":
+                resolved_verb = self._participle_to_verb_infinitive(bf) or self._verb_infinitive_from_wordbases(
+                    chosen.get("WORDBASES", "")
+                )
+            else:
+                resolved_verb = self._verb_infinitive_from_wordbases(chosen.get("WORDBASES", ""))
             if resolved_verb:
                 bf = resolved_verb
                 v_cls = "teonsana"
 
         mapped_pos = VOIKKO_CLASS_TO_UD.get(v_cls, ud_pos)
         return (bf or None), mapped_pos
+
+    def _verb_infinitive_from_wordbases(self, wordbases: str) -> str | None:
+        """Extract a verified verb infinitive from Voikko WORDBASES (e.g. '+teh(tehdä)+ty(+ty)' -> 'tehdä')."""
+        if not wordbases or "(+" in wordbases.split("+tu")[0].split("+ty")[0].split("+ut")[0].split("+yt")[0]:
+            # Avoid collapsing derived frequentative stems like '+tapail(tavata)(+la)+tu(+tu)'
+            if "(+la)" in wordbases or "(+lä)" in wordbases or "(+ella)" in wordbases or "(+ellä)" in wordbases:
+                return None
+        matches = re.findall(r"\+[a-zäöå-]+\(([a-zäöå-]+)\)", wordbases)
+        if not matches:
+            return None
+        cand = clean_finnish_lemma(matches[0])
+        if not cand or cand.startswith("+"):
+            return None
+        for a in self.analyze(cand):
+            if a.get("CLASS") == "teonsana" and clean_finnish_lemma(a.get("BASEFORM", "")) == cand:
+                return cand
+        return None
 
     def _participle_to_verb_infinitive(self, participle: str) -> str | None:
         """Map a Finnish -nut/-nyt/-lut/-lyt/-sut/-syt/-rut/-ryt participle to its verified verb infinitive."""

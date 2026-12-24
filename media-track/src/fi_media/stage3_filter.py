@@ -39,7 +39,9 @@ from fi_media.pos_map import (
 
 console = Console()
 
-MULTI_SPEAKER_DASH_RE = re.compile(r"(?:^|\s)[-–—]\s*\S+.*(?:^|\s)[-–—]\s*\S+")
+MULTI_SPEAKER_DASH_RE = re.compile(
+    r"(?:^|\s)[-–—]\s*\S+.*(?:^|\s)[-–—]\s*\S+|[.!?…»\"”]\s+[-–—]\s*[A-ZÄÖÅ]"
+)
 CONTENT_TARGET_POS = {"VERB", "NOUN", "ADJ", "ADV"}
 
 # English-only lyrics/exclamations filter (excludes Finnish homographs like 'on', 'me', 'no', 'se')

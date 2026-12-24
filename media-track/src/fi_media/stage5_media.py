@@ -7,6 +7,7 @@ from concurrent.futures import ThreadPoolExecutor
 import shutil
 import subprocess
 import tempfile
+import time
 from pathlib import Path
 
 from rich.console import Console
@@ -217,38 +218,50 @@ def extract_midpoint_screenshot(
 
 async def _synthesize_edge_tts_jobs(
     jobs: list[tuple[str, str, str, Path]], fallback_voice: str | None = None
-) -> None:
+) -> tuple[int, int]:
     import edge_tts
 
-    sem = asyncio.Semaphore(3)
+    sem = asyncio.Semaphore(4)
+    total = len(jobs)
+    done = 0
+    fallbacks = 0
+    t0 = time.time()
 
     async def _one(text: str, voice: str, rate: str, out_path: Path) -> None:
+        nonlocal done, fallbacks
         if out_path.exists() and out_path.stat().st_size > 500:
+            done += 1
             return
         spoken = prepare_tts_text(text)
         tmp_path = out_path.with_suffix(".mp3.tmp")
         async with sem:
             out_path.parent.mkdir(parents=True, exist_ok=True)
-            for attempt in range(5):
-                active_voice = (
-                    fallback_voice
-                    if (attempt >= 3 and fallback_voice and fallback_voice != voice)
-                    else voice
-                )
+            for attempt in range(4):
+                used_fallback = bool(attempt >= 2 and fallback_voice and fallback_voice != voice)
+                active_voice = fallback_voice if used_fallback and fallback_voice else voice
                 try:
                     comm = edge_tts.Communicate(text=spoken, voice=active_voice, rate=rate)
-                    await comm.save(str(tmp_path))
+                    await asyncio.wait_for(comm.save(str(tmp_path)), timeout=16.0)
                     if tmp_path.exists() and tmp_path.stat().st_size > 500:
                         tmp_path.replace(out_path)
-                        await asyncio.sleep(0.15)
+                        done += 1
+                        if used_fallback:
+                            fallbacks += 1
+                        if done % 10 == 0 or done == total:
+                            fb_note = f", fallback={fallbacks}" if fallbacks else ""
+                            console.print(
+                                f"  [dim][SlowAudio {done}/{total}{fb_note} · {time.time() - t0:.1f}s][/dim]"
+                            )
+                        await asyncio.sleep(0.1)
                         return
                 except Exception:
                     tmp_path.unlink(missing_ok=True)
-                    if attempt == 4:
+                    if attempt == 3:
                         raise
-                    await asyncio.sleep(1.5 * (attempt + 1))
+                    await asyncio.sleep(0.7 * (attempt + 1))
 
     await asyncio.gather(*(_one(t, v, r, p) for t, v, r, p in jobs))
+    return done, fallbacks
 
 
 def synthesize_slow_audio(cards: list[ApprovedCard], media_dir: Path, cfg: PipelineConfig) -> int:

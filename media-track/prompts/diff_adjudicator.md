@@ -12,7 +12,7 @@ Unlike French or English subtitles that always normalize to formal written prose
 
 For every item in `items`, assign exactly one `diff_type`:
 
-1. **`spoken_reduction`** — The actor used authentic spoken Finnish (*puhekieli*) reductions, contractions, vowel assimilations, dropped participle *-t*, passive 1st-person plural (*me puhutaan*), short pronouns (*mä/sä/se/tää/toi*), or colloquial clitics/postpositions (*kaa*, *niinku*, *silleen*, *jotenki*, *oon/oot/ei oo*, *tällasii*, *pystyy olee*), regardless of whether Yle subtitles kept or normalized them.
+1. **`spoken_reduction`** — The actor used authentic spoken Finnish (*puhekieli*) reductions, contractions, vowel assimilations (`-ea/-eä → -ee-` such as *törkeetä → törkeää*, *kipee → kipeä*, *oikeesti → oikeasti*), dropped participle *-t*, passive 1st-person plural (*me puhutaan*), short pronouns (*mä/sä/se/tää/toi*), or colloquial clitics/postpositions (*kaa*, *niinku*, *silleen*, *jotenki*, *oon/oot/ei oo*, *tällasii*, *pystyy olee*), regardless of whether Yle subtitles kept or normalized them.
    - `adjudicated_verbatim`: Cleanly punctuated **spoken *puhekieli*** matching what the actor actually said.
    - `standard_written`: Canonical standard Finnish (*kirjakieli* / *yleiskieli*).
    - `reduction_notes`: Short concrete cues, e.g. `["mä oon → minä olen", "tällasii → tällaisia", "me puhutaan → me puhumme"]`.

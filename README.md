@@ -33,14 +33,13 @@ Finnish/
 
 2. **Process Any New Finnish Episode or Movie (`media-track/`):**
    ```bash
-   mkdir -p media-track/episodes/<ep>/raw
-   ln -s "/path/to/video.mp4" media-track/episodes/<ep>/raw/
-   cd media-track && uv run fi-pipe run -e <ep>
+   cd media-track
+   uv run fi-pipe run -e <ep> --video "/path/to/video.mp4"   # auto-symlinks into episodes/<ep>/raw/
    ```
    - Automatically fetches official Yle Areena Finnish `.vtt` subtitles via `yt-dlp` when present in metadata/filename.
-   - Runs Apple Silicon `mlx-whisper` (`large-v3-turbo`, `fi`), pairs ASR with subtitles, normalizes *puhekieli* → *kirjakieli*, lemmatizes with `fi_core_news_lg`, scores with `wordfreq` Zipf against your SQLite known-lemma ledger (seeded from top 3,000 Finnish lemmas + your mature Anki cards), slices boundary-clamped actor clips + WebP stills + Slow Finnish `edge-tts`, renders the local Episode Workbook, and syncs directly to Anki (`Finnish::MediaImmersion`) + AnkiWeb (with `.apkg` offline fallback).
+   - Runs Apple Silicon `mlx-whisper` (`large-v3-turbo`, `fi`), pairs ASR with subtitles, normalizes *puhekieli* → *kirjakieli*, lemmatizes with Homebrew `libvoikko` + spaCy `fi_core_news_lg`, scores with `wordfreq` Zipf against your SQLite known-lemma ledger (seeded from top 3,000 Finnish lemmas + your mature Anki cards), slices boundary-clamped actor clips + WebP stills + Slow Finnish `edge-tts`, renders the local Episode Workbook, and syncs directly to Anki (`Finnish::MediaImmersion`) + AnkiWeb (pass `--apkg` to also write a portable offline `.apkg`).
 
 3. **Build Public Copyright-Safe Media Immersion Notes:**
    ```bash
-   uv run --with edge-tts python3 scripts/build_media_notes.py aikuiset-s01e01
+   uv run --directory media-track python ../scripts/build_media_notes.py aikuiset-s01e01
    ```

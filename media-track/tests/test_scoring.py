@@ -5,13 +5,39 @@ from pathlib import Path
 from fi_media.config import PipelineConfig
 from fi_media.models import AlignedLine, ExtractedMwe
 from fi_media.pos_map import FinnishFrequencyIndex, TokenLemma
-from fi_media.stage3_filter import _is_likely_english_only, score_and_select_candidates
+from fi_media.stage3_filter import (
+    _is_clean_single_speaker,
+    _is_likely_english_only,
+    score_and_select_candidates,
+)
 
 
 def test_english_line_detector():
     assert _is_likely_english_only("If I can't choose to be born and I'm meant to make my own rules.")
     assert not _is_likely_english_only("Mä haluun skoolata sille tänään.")
     assert not _is_likely_english_only("Tää on ihan perfect juttu!")
+
+
+def test_yle_single_dash_two_speaker_filter():
+    def _mk(text: str) -> AlignedLine:
+        return AlignedLine(
+            line_id="ep_0001",
+            seg_id="s1",
+            chunk_idx=1,
+            start=1.0,
+            end=4.0,
+            asr_text=text,
+            srt_text=text,
+            diff_type="clean_match",
+            adjudicated_verbatim=text,
+            standard_written=text,
+        )
+
+    assert not _is_clean_single_speaker(_mk("Yks, kaks ja kolme. Tykkään. -Vihaan."))
+    assert not _is_clean_single_speaker(_mk("Oletko varma? -En oikeasti."))
+    assert not _is_clean_single_speaker(_mk("-Moi! -Moi vaan!"))
+    assert _is_clean_single_speaker(_mk("Tää kahvila-asia on nyt ihan hoidettu."))
+    assert _is_clean_single_speaker(_mk("Mä haluun skoolata sille tänään."))
 
 
 def test_strict_i_plus_1_vs_puhekieli_mode(tmp_path: Path):

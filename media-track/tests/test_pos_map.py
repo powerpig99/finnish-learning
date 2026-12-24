@@ -38,6 +38,21 @@ def test_finnish_freq_index_live_wordfreq_and_voikko():
         assert lem3 == "syyllistää"
         lem4, _ = voikko.lemmatize_token("tapailleet", "VERB")
         assert lem4 == "tapailla"
+        # Past-active & past-passive participles must resolve to their verb infinitives, not ADJ participles
+        for surf, expected in [
+            ("luullut", "luulla"),
+            ("tapaillut", "tapailla"),
+            ("mennyt", "mennä"),
+            ("ajatellut", "ajatella"),
+            ("sanonut", "sanoa"),
+            ("nähnyt", "nähdä"),
+            ("päässyt", "päästä"),
+            ("tehty", "tehdä"),
+            ("otettu", "ottaa"),
+            ("-Vihaan", "vihata"),
+        ]:
+            lem_p, pos_p = voikko.lemmatize_token(surf, "VERB")
+            assert (lem_p, pos_p) == (expected, "VERB"), f"{surf}: got {(lem_p, pos_p)}"
         # Productive Finnish compound gets non-zero calibrated Zipf via Voikko compound decomposition
         assert idx.lookup("umpihome") > 2.0
         assert idx.lookup("erojuhla") > 2.0
