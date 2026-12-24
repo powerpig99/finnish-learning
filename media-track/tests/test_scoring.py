@@ -150,3 +150,54 @@ def test_strict_i_plus_1_vs_puhekieli_mode(tmp_path: Path):
     assert "ottaa päähän" in targets
     assert "hometalo" not in targets  # i+2 rejected in strict_i_plus_1
     assert [g.target_lemma for g in doc.guide_only] == ["harvinainenharvinaisuus"]
+
+
+def test_uninflected_english_code_switch_skipped_in_stage3():
+    from fi_media.pos_map import get_voikko
+
+    if not get_voikko().available:
+        return
+    freq = FinnishFrequencyIndex(use_wordfreq=True)
+    cfg = PipelineConfig()
+    lines = [
+        AlignedLine(
+            line_id="ep_en",
+            seg_id="s1",
+            chunk_idx=1,
+            start=1.0,
+            end=3.5,
+            asr_text="185 pitkä eli ihan perfect.",
+            srt_text="185 pitkä eli ihan perfect.",
+            diff_type="clean_match",
+            adjudicated_verbatim="185 pitkä eli ihan perfect.",
+            standard_written="185 pitkä eli ihan perfect.",
+        ),
+        AlignedLine(
+            line_id="ep_slang",
+            seg_id="s2",
+            chunk_idx=1,
+            start=5.0,
+            end=7.5,
+            asr_text="Mä haluun deittailla rauhassa.",
+            srt_text="Mä haluun deittailla rauhassa.",
+            diff_type="spoken_reduction",
+            adjudicated_verbatim="Mä haluun deittailla rauhassa.",
+            standard_written="Minä haluan deittailla rauhassa.",
+        ),
+    ]
+    line_tokens = {
+        "ep_en": [
+            TokenLemma("pitkä", "pitkä", "ADJ"),
+            TokenLemma("perfect", "perfect", "ADJ"),
+        ],
+        "ep_slang": [
+            TokenLemma("haluan", "haluta", "VERB"),
+            TokenLemma("deittailla", "deittailla", "VERB"),
+            TokenLemma("rauhassa", "rauha", "NOUN"),
+        ],
+    }
+    known = {("pitkä", "ADJ"), ("haluta", "VERB"), ("rauha", "NOUN")}
+    doc = score_and_select_candidates(
+        "ep", lines, line_tokens, known, {k[0] for k in known}, freq, cfg, mode="strict_i_plus_1"
+    )
+    assert [c.target_lemma for c in doc.candidates] == ["deittailla"]

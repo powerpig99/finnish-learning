@@ -333,6 +333,28 @@ class FinnishFrequencyIndex:
                     return round(max(1.8, avg_z - 0.7), 3)
         return 0.0
 
+    def is_uninflected_english_loan(self, lemma: str) -> bool:
+        """
+        Return True for uninflected pure-English code-switches (e.g. 'perfect', 'offline',
+        'somebody', 'cool', 'sorry') that Voikko does not recognize as Finnish words and whose
+        English Zipf frequency clearly dominates Finnish. Preserves Finnish homographs ('auto',
+        'tie', 'tee') via Voikko and integrated Finnish slang ('skoolata', 'deittailla', 'frendi',
+        'bisse') via English Zipf threshold.
+        """
+        clean = clean_finnish_lemma(lemma)
+        if not clean or not self.use_wordfreq or clean in self._overrides:
+            return False
+        if any(ch in clean for ch in ("ä", "ö", "å")):
+            return False
+        voikko = get_voikko()
+        if not voikko.available or voikko.analyze(clean):
+            return False
+        from wordfreq import zipf_frequency
+
+        z_en = float(zipf_frequency(clean, "en"))
+        z_fi = float(zipf_frequency(clean, "fi"))
+        return z_en >= 3.5 and z_en >= z_fi + 0.8
+
     def top_lemmas(
         self,
         n: int,

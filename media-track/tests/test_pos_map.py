@@ -56,3 +56,8 @@ def test_finnish_freq_index_live_wordfreq_and_voikko():
         # Productive Finnish compound gets non-zero calibrated Zipf via Voikko compound decomposition
         assert idx.lookup("umpihome") > 2.0
         assert idx.lookup("erojuhla") > 2.0
+        # Uninflected pure-English code-switches are flagged while Finnish homographs & slang are preserved
+        for en_word in ("perfect", "offline", "somebody", "cool", "sorry"):
+            assert idx.is_uninflected_english_loan(en_word), en_word
+        for fi_word in ("auto", "tie", "tee", "skoolata", "deittailla", "frendi", "bisse", "törkeä"):
+            assert not idx.is_uninflected_english_loan(fi_word), fi_word

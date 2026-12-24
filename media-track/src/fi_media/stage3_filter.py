@@ -191,6 +191,8 @@ def score_and_select_candidates(
             key = (tok.lemma, tok.pos)
             if key in known_keys or tok.lemma in known_lemmas_any_pos:
                 continue
+            if freq_index.is_uninflected_english_loan(tok.lemma):
+                continue
             if key in seen_u:
                 continue
             seen_u.add(key)
