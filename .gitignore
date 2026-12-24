@@ -1,0 +1,36 @@
+# OS & Editor
+.DS_Store
+Thumbs.db
+*.swp
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+
+# Existing personal Finnish audio/video files at repo root
+/*.mp3
+/*.mp4
+/*.mkv
+/*.mov
+gimara/
+
+# Local agent working memory & harnesses (not published)
+memory/
+.claude/
+.grok/
+work/
+
+# Secrets & build staging
+.env
+**/.env
+_site/
+
+# Media Track local environments, databases & copyrighted episode data
+media-track/.venv/
+media-track/episodes/
+media-track/data/*.sqlite
+media-track/data/*.sqlite-*
+media-track/data/*.tsv
+media-track/data/cache/
+media-track/.pytest_cache/

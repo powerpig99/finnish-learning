@@ -1,0 +1,43 @@
+"""Tests for Finnish frequency lookup, Voikko morphological refinement, and lemma cleaning."""
+
+from pathlib import Path
+
+from fi_media.pos_map import FinnishFrequencyIndex, clean_finnish_lemma, get_voikko
+
+
+def test_clean_finnish_lemma_strips_compound_markers_and_punct():
+    assert clean_finnish_lemma("home#talo") == "hometalo"
+    assert clean_finnish_lemma(" «Skoolata!» ") == "skoolata"
+    assert clean_finnish_lemma("ero|juhlat.") == "erojuhlat"
+
+
+def test_finnish_freq_index_tsv_override_and_wordfreq(tmp_path: Path):
+    tsv = tmp_path / "fi_freq.tsv"
+    tsv.write_text("lemma\tzipf\nhometalo\t3.40\nskoolata\t2.80\n", encoding="utf-8")
+    idx = FinnishFrequencyIndex(tsv, use_wordfreq=False)
+    assert idx.lookup("hometalo") == 3.4
+    assert idx.lookup("skoolata") == 2.8
+    assert idx.lookup("tuntematon") == 0.0
+    top = idx.top_lemmas(2)
+    assert top == [("hometalo", "ANY"), ("skoolata", "ANY")]
+
+
+def test_finnish_freq_index_live_wordfreq_and_voikko():
+    idx = FinnishFrequencyIndex(use_wordfreq=True)
+    assert idx.lookup("kahvila") > 3.5
+    assert idx.lookup("ihminen") > 5.0
+    assert idx.lookup("zzznonsensewordzzz") == 0.0
+
+    voikko = get_voikko()
+    if voikko.available:
+        lem, pos = voikko.lemmatize_token("sanotko", "VERB")
+        assert lem == "sanoa" and pos == "VERB"
+        lem2, _ = voikko.lemmatize_token("firmastasi", "NOUN")
+        assert lem2 == "firma"
+        lem3, _ = voikko.lemmatize_token("syyllistät", "VERB")
+        assert lem3 == "syyllistää"
+        lem4, _ = voikko.lemmatize_token("tapailleet", "VERB")
+        assert lem4 == "tapailla"
+        # Productive Finnish compound gets non-zero calibrated Zipf via Voikko compound decomposition
+        assert idx.lookup("umpihome") > 2.0
+        assert idx.lookup("erojuhla") > 2.0

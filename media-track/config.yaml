@@ -1,0 +1,104 @@
+asr:
+  backend: "mlx_local"            # "mlx_local" | "colab_cli"
+  model: "large-v3-turbo"         # "large-v3" | "large-v3-turbo"
+  language: "fi"
+  chunk_minutes: 10
+  max_acts: 6                     # Adaptive cap: TV episodes stay ~10m acts; 90-150m films scale to 5-6 acts
+  start_offset_sec: 0.0           # Skip intro themes if desired
+  auto_fetch_yle_subs: true       # Auto-fetch Yle Areena fin VTT via yt-dlp if embedded/local subs are absent
+  diarize: false                  # false (default v1) | true | "auto" (runs only if HF_TOKEN + pyannote available)
+
+  mlx_local:
+    hf_repo: "mlx-community/whisper-large-v3-turbo"
+    diarize_device: "mps"         # Automatically falls back to "cpu" on MPS op gaps
+
+  colab_cli:
+    session_name: "fi-asr-batch"
+    gpu: "L4"                     # "T4" (budget) | "L4" (fast season batch)
+    compute_type: "float16"
+    exec_timeout_sec: 1800        # Overrides colab exec's 30.0s default
+    cache_models_on_drive: true
+    drive_cache_dir: "/content/drive/MyDrive/.cache/hf"
+    drive_env_path: "/content/drive/MyDrive/.secrets/finnish_media.env"
+
+llm:
+  backend: "agent_handoff"        # "agent_handoff" (subscription, zero API) | "mlx_local" | "colab_cli"
+  batch_size_diff: 30             # Mismatched/puhekieli lines per adjudication batch
+  batch_size_mwe: 40              # Candidate lines per MWE/chunk extraction batch
+  diff_shard_threshold: 150       # Conditional mitosis: shard Stage 2 diff when lines > 150
+  mwe_shard_threshold: 250        # Conditional mitosis: shard Stage 3 MWE when candidate lines > 250
+  guide_card_shard_threshold: 80  # Conditional mitosis: axis-split Stage 4 (>80 cards -> overview + 60-80 card shards)
+
+  mlx_local:
+    model: "mlx-community/Mistral-Small-24B-Instruct-2501-4bit"
+    max_tokens: 4096
+    temperature: 0.1
+
+  colab_cli:
+    session_name: "fi-llm-batch"
+    gpu: "L4"
+    exec_timeout_sec: 1800
+    model: "Qwen/Qwen2.5-14B-Instruct"
+
+nlp:
+  spacy_model: "fi_core_news_lg"
+  mode: "strict_i_plus_1"         # "strict_i_plus_1" | "puhekieli_b1_b2" | "bridge_a2_b1"
+  seed_top_n_default: 3000        # Top-N Finnish wordfreq lemmas seeded on `fi-pipe init`
+  srt_clean_match_threshold: 0.92
+  srt_drift_sync_threshold_ms: 250
+  min_words: 2                    # Finnish is agglutinative: 2-3 words can be a full idiomatic sentence
+  max_words: 16
+  min_duration_sec: 1.0
+  max_duration_sec: 8.0
+
+  strict_i_plus_1:
+    max_unknown_lemmas: 1
+    min_zipf: 2.2                 # Wordfreq Zipf floor (~0.16 per million) for solid B1-C1 vocab; ep_count>=2 also rescues
+    cards_per_chunk_cap: null     # null = unlimited across episodes & movies (paced by Anki daily new-card limit)
+
+  puhekieli_b1_b2:
+    max_unknown_lemmas: 2
+    min_zipf_for_i1: 2.0
+    min_zipf_for_i2: 3.2
+    cards_per_chunk_cap: null
+
+  bridge_a2_b1:
+    max_unknown_lemmas: 2
+    min_zipf_for_i1: 2.5
+    min_zipf_for_i2: 3.8
+    cards_per_chunk_cap: null
+
+media:
+  clip_pad_before_sec: 0.15       # Clamped against neighboring speech segment boundaries
+  clip_pad_after_sec: 0.20        # Clamped against neighboring speech segment boundaries
+  min_neighbor_guard_sec: 0.03
+  fade_ms: 25
+  audio_bitrate: "128k"
+  screenshot_width_px: 640
+  webp_quality: 75
+  condensed_merge_gap_ms: 400
+  condensed_pad_ms: 150
+  slow_tts:
+    enabled: true                 # Native Finnish neural voices via edge-tts
+    mode: "spoken_reduction"      # "spoken_reduction" | "all" | "off"
+    voice_f: "fi-FI-NooraNeural"
+    voice_m: "fi-FI-HarriNeural"
+    slow_rate: "-25%"
+
+anki:
+  ankiconnect_url: "http://127.0.0.1:8765"
+  deck_name: "Finnish::MediaImmersion"
+  existing_deck_sources:
+    - query: 'deck:"1. Suomi - Tuhat Sanaa"'
+      field: "Word"
+      source: "anki_tuhat_sanaa"
+    - query: 'deck:"finnish - 10000 sentences sorted by ease pt1*"'
+      field: "Sentence"
+      source: "anki_10000_sentences"
+  note_type: "FinnishMedia_iPlus1"
+  mature_interval_days: 21
+  auto_launch_anki: true          # Auto-launch Anki Desktop in background on macOS when closed
+  auto_launch_wait_sec: 15        # Seconds to wait for AnkiConnect after background launch
+  auto_sync_ankiweb: true         # Trigger AnkiWeb sync after adding new cards (if signed in)
+  genanki_model_id: 1847293001    # Disjoint from French decks
+  genanki_deck_id: 2048919001     # Disjoint from French decks

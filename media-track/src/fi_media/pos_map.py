@@ -1,0 +1,410 @@
+"""Finnish frequency index (wordfreq Zipf + compound scoring) and Voikko + spaCy lemmatizer."""
+
+from __future__ import annotations
+
+import csv
+import ctypes
+import ctypes.util
+import re
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any
+
+
+SKIP_UD_POS = {"PUNCT", "SPACE", "SYM", "NUM", "X", "PROPN"}
+
+COMPOUND_HASH_RE = re.compile(r"[#|]")
+VALID_FI_TOKEN_RE = re.compile(r"^[a-zäöåéšž-]+$", flags=re.IGNORECASE)
+
+VOIKKO_CLASS_TO_UD: dict[str, str] = {
+    "teonsana": "VERB",
+    "nimisana": "NOUN",
+    "laatusana": "ADJ",
+    "nimisana_laatusana": "ADJ",
+    "seikkasana": "ADV",
+    "asemosana": "PRON",
+    "suhdesana": "ADP",
+    "sidesana": "CCONJ",
+    "huudahdussana": "INTJ",
+    "lukusana": "NUM",
+    "kieltosana": "AUX",
+}
+
+UD_TO_VOIKKO_CLASSES: dict[str, set[str]] = {
+    "VERB": {"teonsana", "kieltosana"},
+    "AUX": {"teonsana", "kieltosana"},
+    "NOUN": {"nimisana", "nimisana_laatusana"},
+    "ADJ": {"laatusana", "nimisana_laatusana"},
+    "ADV": {"seikkasana"},
+    "PRON": {"asemosana"},
+    "ADP": {"suhdesana"},
+    "CCONJ": {"sidesana"},
+    "SCONJ": {"sidesana"},
+    "INTJ": {"huudahdussana"},
+}
+
+# High-frequency Finnish function words & discourse fillers that are never standalone unknown targets
+TRIVIAL_FI_FUNCTION_WORDS = {
+    "ei", "ja", "tai", "vai", "mutta", "että", "kun", "jos", "koska", "vaikka", "kuin",
+    "niin", "siis", "eli", "joten", "vaan", "kyllä", "joo", "no", "hei", "moi", "okei",
+    "ihan", "tosi", "aika", "hyvin", "paljon", "vähän", "myös", "vain", "jo", "vielä",
+    "aina", "koskaan", "nyt", "sitten", "täällä", "siellä", "tuolla", "tänne", "sinne",
+    "tässä", "siinä", "missä", "mistä", "mihin", "miten", "miksi", "milloin", "kuka",
+    "mikä", "joka", "minä", "sinä", "hän", "me", "te", "he", "se", "ne", "tämä", "tuo",
+    "nämä", "nuo", "olla", "aivan", "kylläkin", "niinpä", "juuri", "varsinkin", "tosin",
+    "ehkä", "varmaan", "varmasti", "tietysti", "todella", "oikeasti", "melkein", "enää",
+    "edes", "vasta", "kohta", "heti", "taas", "jo", "ihan", "lisää", "muuten", "ainakin",
+}
+
+
+@dataclass(frozen=True)
+class TokenLemma:
+    surface: str
+    lemma: str
+    pos: str
+    is_stop: bool = False
+
+
+def clean_finnish_lemma(raw: str) -> str:
+    """Normalize a Finnish lemma from Voikko, spaCy, or Anki decks."""
+    s = (raw or "").strip().lower()
+    s = COMPOUND_HASH_RE.sub("", s)
+    s = s.strip("«»\"'’.,!?;:()[]—–- ")
+    return s
+
+
+class VoikkoAnalyzer:
+    """
+    Zero-dependency ctypes wrapper around Homebrew/system `libvoikko` for deterministic
+    Finnish morphological lemmatization and compound decomposition.
+    Gracefully disables itself when `libvoikko` is not installed.
+    """
+
+    def __init__(self) -> None:
+        self._lib: ctypes.CDLL | None = None
+        self._handle: Any = None
+        self._available: bool = False
+        self._init_lib()
+
+    def _init_lib(self) -> None:
+        candidates = [
+            "/opt/homebrew/lib/libvoikko.dylib",
+            "/usr/local/lib/libvoikko.dylib",
+            ctypes.util.find_library("voikko") or "",
+        ]
+        for path in candidates:
+            if not path:
+                continue
+            try:
+                lib = ctypes.CDLL(path)
+                lib.voikkoInit.argtypes = [ctypes.POINTER(ctypes.c_char_p), ctypes.c_char_p, ctypes.c_char_p]
+                lib.voikkoInit.restype = ctypes.c_void_p
+                lib.voikkoAnalyzeWordCstr.argtypes = [ctypes.c_void_p, ctypes.c_char_p]
+                lib.voikkoAnalyzeWordCstr.restype = ctypes.POINTER(ctypes.c_void_p)
+                lib.voikko_mor_analysis_value_cstr.argtypes = [ctypes.c_void_p, ctypes.c_char_p]
+                lib.voikko_mor_analysis_value_cstr.restype = ctypes.c_char_p
+                lib.voikko_free_mor_analysis.argtypes = [ctypes.POINTER(ctypes.c_void_p)]
+                lib.voikkoTerminate.argtypes = [ctypes.c_void_p]
+
+                err = ctypes.c_char_p()
+                handle = lib.voikkoInit(ctypes.byref(err), b"fi", None)
+                if handle:
+                    self._lib = lib
+                    self._handle = handle
+                    self._available = True
+                    return
+            except OSError:
+                continue
+
+    @property
+    def available(self) -> bool:
+        return self._available
+
+    def analyze(self, word: str) -> list[dict[str, str]]:
+        if not self._available or not self._lib or not self._handle:
+            return []
+        clean = (word or "").strip()
+        if not clean:
+            return []
+        res = self._lib.voikkoAnalyzeWordCstr(self._handle, clean.encode("utf-8"))
+        if not res:
+            return []
+        analyses: list[dict[str, str]] = []
+        try:
+            i = 0
+            while res[i]:
+                rec: dict[str, str] = {}
+                for key in (b"BASEFORM", b"CLASS", b"WORDBASES", b"PARTICIPLE"):
+                    val = self._lib.voikko_mor_analysis_value_cstr(res[i], key)
+                    if val:
+                        rec[key.decode("ascii")] = val.decode("utf-8", errors="ignore")
+                if rec.get("BASEFORM"):
+                    analyses.append(rec)
+                i += 1
+        finally:
+            self._lib.voikko_free_mor_analysis(res)
+        return analyses
+
+    def lemmatize_token(self, surface: str, ud_pos: str) -> tuple[str | None, str | None]:
+        """Return (baseform, refined_ud_pos) matching spaCy's UD POS when Voikko recognizes `surface`."""
+        analyses = self.analyze(surface)
+        if not analyses:
+            return None, None
+        preferred_classes = UD_TO_VOIKKO_CLASSES.get(ud_pos.upper(), set())
+        chosen = None
+        for a in analyses:
+            if a.get("CLASS") in preferred_classes:
+                chosen = a
+                break
+        if chosen is None:
+            # Prefer non-proper-noun lexical analysis when spaCy tagged a content word
+            for a in analyses:
+                if a.get("CLASS") in {"teonsana", "nimisana", "laatusana", "seikkasana", "nimisana_laatusana"}:
+                    chosen = a
+                    break
+        if chosen is None:
+            chosen = analyses[0]
+
+        bf = clean_finnish_lemma(chosen.get("BASEFORM", ""))
+        v_cls = chosen.get("CLASS", "")
+        # Resolve Finnish past-active participles (e.g. "tapailleet" -> "tapaillut" -> "tapailla")
+        if ud_pos == "VERB" and v_cls == "laatusana" and chosen.get("PARTICIPLE") == "past_active":
+            resolved_verb = self._participle_to_verb_infinitive(bf)
+            if resolved_verb:
+                bf = resolved_verb
+                v_cls = "teonsana"
+
+        mapped_pos = VOIKKO_CLASS_TO_UD.get(v_cls, ud_pos)
+        return (bf or None), mapped_pos
+
+    def _participle_to_verb_infinitive(self, participle: str) -> str | None:
+        """Map a Finnish -nut/-nyt/-lut/-lyt/-sut/-syt/-rut/-ryt participle to its verified verb infinitive."""
+        candidates: list[str] = []
+        rules = (
+            ("llut", ("lla",)),
+            ("llyt", ("llä",)),
+            ("nnut", ("nna", "ta", "taa")),
+            ("nnyt", ("nnä", "tä", "tää")),
+            ("ssut", ("sta", "ta")),
+            ("ssyt", ("stä", "tä")),
+            ("rrut", ("rra",)),
+            ("rryt", ("rrä",)),
+            ("nut", ("a", "da", "ta", "oa", "ua")),
+            ("nyt", ("ä", "dä", "tä", "öä", "yä")),
+        )
+        for suf, repls in rules:
+            if participle.endswith(suf) and len(participle) > len(suf) + 1:
+                stem = participle[: -len(suf)]
+                for rep in repls:
+                    candidates.append(stem + rep)
+                break
+        for cand in candidates:
+            for a in self.analyze(cand):
+                if a.get("CLASS") == "teonsana" and clean_finnish_lemma(a.get("BASEFORM", "")) == cand:
+                    return cand
+        return None
+
+    def compound_parts(self, lemma: str) -> list[str]:
+        """Split a Finnish compound word into its lexical head/modifier lemmas via Voikko WORDBASES."""
+        analyses = self.analyze(lemma)
+        if not analyses:
+            return []
+        wb = analyses[0].get("WORDBASES", "")
+        # Example WORDBASES: "+umpi+home(home)" or "+ero(ero)+juhla(juhla)"
+        parts: list[str] = []
+        for raw_seg, paren_lem in re.findall(r"\+([a-zäöå-]+)(?:\(([a-zäöå-]+)\))?", wb):
+            part = clean_finnish_lemma(paren_lem or raw_seg)
+            if len(part) >= 2:
+                parts.append(part)
+        return parts
+
+
+_SHARED_VOIKKO: VoikkoAnalyzer | None = None
+
+
+def get_voikko() -> VoikkoAnalyzer:
+    global _SHARED_VOIKKO
+    if _SHARED_VOIKKO is None:
+        _SHARED_VOIKKO = VoikkoAnalyzer()
+    return _SHARED_VOIKKO
+
+
+class FinnishFrequencyIndex:
+    """
+    Finnish Zipf frequency index (0.0-8.0 scale).
+    - Loads optional TSV overrides first.
+    - Uses Luminoso `wordfreq` ("fi") with Finnish compound decomposition via Voikko so
+      productive Finnish compounds (e.g. `umpihome`, `erojuhla`, `nahkakenkä`) receive
+      realistic calibrated Zipf scores rather than 0.0.
+    """
+
+    def __init__(self, cache_tsv: Path | None = None, *, use_wordfreq: bool = True):
+        self.cache_tsv = cache_tsv
+        self.use_wordfreq = use_wordfreq
+        self._overrides: dict[str, float] = {}
+        self._rows_sorted: list[tuple[str, float]] = []
+        if cache_tsv is not None and cache_tsv.exists():
+            self._load_tsv(cache_tsv)
+
+    def _load_tsv(self, path: Path) -> None:
+        with path.open("r", encoding="utf-8", newline="") as fh:
+            reader = csv.DictReader(fh, delimiter="\t")
+            for row in reader:
+                lem = clean_finnish_lemma(row.get("lemma") or row.get("word") or "")
+                if not lem:
+                    continue
+                try:
+                    zipf = float(row.get("zipf") or row.get("freq_zipf") or 0.0)
+                except ValueError:
+                    zipf = 0.0
+                prev = self._overrides.get(lem)
+                if prev is None or zipf > prev:
+                    self._overrides[lem] = zipf
+        self._rows_sorted = sorted(self._overrides.items(), key=lambda kv: (-kv[1], kv[0]))
+
+    def lookup(self, lemma: str, ud_pos: str = "") -> float:
+        """Return Finnish Zipf frequency (0.0-8.0) with hyphenated & Voikko compound fallbacks."""
+        clean = clean_finnish_lemma(lemma)
+        if not clean:
+            return 0.0
+        if clean in self._overrides:
+            return self._overrides[clean]
+        if not self.use_wordfreq:
+            return 0.0
+        from wordfreq import zipf_frequency
+
+        score = float(zipf_frequency(clean, "fi"))
+        if score > 0.0:
+            return round(score, 3)
+
+        # Fallback 1: hyphenated compounds (e.g. "kahvila-asia")
+        if "-" in clean:
+            parts = [p for p in clean.split("-") if len(p) >= 2]
+            if len(parts) >= 2:
+                part_scores = [float(zipf_frequency(p, "fi")) for p in parts]
+                nonzero = [s for s in part_scores if s > 0.0]
+                if len(nonzero) == len(parts):
+                    return round(max(1.5, min(nonzero) - 1.2), 3)
+
+        # Fallback 2: Voikko morphological compound decomposition (e.g. "umpihome", "erojuhla", "nahkakenkä")
+        voikko = get_voikko()
+        if voikko.available:
+            cparts = voikko.compound_parts(clean)
+            if len(cparts) >= 2:
+                part_scores = [float(zipf_frequency(p, "fi")) for p in cparts]
+                if all(s > 0.0 for s in part_scores):
+                    avg_z = sum(part_scores) / len(part_scores)
+                    return round(max(1.8, avg_z - 0.7), 3)
+        return 0.0
+
+    def top_lemmas(
+        self,
+        n: int,
+        lemmatizer: "FinnishLemmatizer | None" = None,
+    ) -> list[tuple[str, str]]:
+        """Return up to top-N frequent Finnish (lemma, UD_POS) entries for seeding `known_lemmas`."""
+        if n <= 0:
+            return []
+        if self._rows_sorted and not self.use_wordfreq:
+            return [(lem, "ANY") for lem, _z in self._rows_sorted[:n]]
+
+        from wordfreq import top_n_list
+
+        raw_pool = top_n_list("fi", min(max(n * 4, n + 1000), 30000))
+        filtered_words = [
+            w for w in raw_pool if len(w) >= 2 and VALID_FI_TOKEN_RE.match(w) and not w.isdigit()
+        ]
+
+        seen: set[str] = set()
+        out: list[tuple[str, str]] = []
+        if lemmatizer is not None:
+            tok_lists = lemmatizer.lemmatize_batch(filtered_words, batch_size=256)
+            for raw_w, toks in zip(filtered_words, tok_lists):
+                if toks:
+                    lem = toks[0].lemma
+                    pos = toks[0].pos
+                else:
+                    lem = clean_finnish_lemma(raw_w)
+                    pos = "ANY"
+                if not lem or lem in seen:
+                    continue
+                seen.add(lem)
+                out.append((lem, pos))
+                if len(out) >= n:
+                    break
+        else:
+            for w in filtered_words:
+                lem = clean_finnish_lemma(w)
+                if not lem or lem in seen:
+                    continue
+                seen.add(lem)
+                out.append((lem, "ANY"))
+                if len(out) >= n:
+                    break
+        return out
+
+
+class FinnishLemmatizer:
+    """
+    Finnish sentence lemmatizer combining spaCy `fi_core_news_lg` (contextual UD POS)
+    with `libvoikko` deterministic FST morphological baseform refinement.
+    """
+
+    def __init__(self, model_name: str = "fi_core_news_lg"):
+        self.model_name = model_name
+        self._nlp: Any = None
+
+    def _ensure_loaded(self) -> Any:
+        if self._nlp is None:
+            import spacy
+
+            try:
+                self._nlp = spacy.load(self.model_name)
+            except OSError as exc:
+                raise RuntimeError(
+                    f"spaCy model '{self.model_name}' is not installed. "
+                    f"Run `uv sync` inside media-track/."
+                ) from exc
+        return self._nlp
+
+    def lemmatize(self, text: str) -> list[TokenLemma]:
+        nlp = self._ensure_loaded()
+        doc = nlp(text)
+        return self._extract_tokens(doc)
+
+    def lemmatize_batch(self, texts: list[str], batch_size: int = 64) -> list[list[TokenLemma]]:
+        if not texts:
+            return []
+        nlp = self._ensure_loaded()
+        return [self._extract_tokens(doc) for doc in nlp.pipe(texts, batch_size=batch_size)]
+
+    @staticmethod
+    def _extract_tokens(doc: Any) -> list[TokenLemma]:
+        voikko = get_voikko()
+        out: list[TokenLemma] = []
+        for tok in doc:
+            if tok.is_space or tok.is_punct or tok.like_num:
+                continue
+            pos = tok.pos_.upper()
+            if pos in SKIP_UD_POS:
+                continue
+            raw_lemma = clean_finnish_lemma(tok.lemma_ or tok.text)
+            if voikko.available:
+                v_lem, v_pos = voikko.lemmatize_token(tok.text, pos)
+                if v_lem:
+                    raw_lemma = v_lem
+                    if v_pos and v_pos not in SKIP_UD_POS:
+                        pos = v_pos
+            if not raw_lemma or len(raw_lemma) < 2:
+                continue
+            if not any(ch.isalpha() for ch in raw_lemma):
+                continue
+            out.append(
+                TokenLemma(
+                    surface=tok.text,
+                    lemma=raw_lemma,
+                    pos=pos,
+                    is_stop=bool(tok.is_stop),
+                )
+            )
+        return out

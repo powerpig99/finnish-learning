@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Finnish Learning Companion — Immersive TV Notes &amp; Audio Anki</title>
+  <meta name="description" content="A living interactive Finnish learning companion built around authentic Finnish TV &amp; movies — combining spoken puhekieli vs. kirjakieli breakdowns, native Finnish neural audio (Natural &amp; 0.75× Slow), ear trainers, speaking reflexes, and listening-first Anki decks." />
+  <meta property="og:title" content="Finnish Learning Companion — Immersive TV Notes &amp; Audio Anki" />
+  <meta property="og:description" content="Spoken Finnish (puhekieli) media immersion guides with native Finnish neural audio, ear trainers, reflex drills, and local i+1 Anki pipelines." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://powerpig99.github.io/finnish-learning/" />
+  <link rel="canonical" href="https://powerpig99.github.io/finnish-learning/" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🇫🇮</text></svg>" />
+  <style>
+    :root {
+      --bg: #f7f8fa;
+      --surface: #ffffff;
+      --surface-soft: #f0f3f7;
+      --surface-tint: #ebf2fc;
+      --border: #dfe5ee;
+      --border-strong: #c8d2e1;
+      --ink: #182230;
+      --ink-muted: #526176;
+      --ink-faint: #7d8ca3;
+      --accent: #003580;
+      --accent-hover: #002760;
+      --accent-soft: rgba(0, 53, 128, 0.09);
+      --terracotta: #b84a32;
+      --sage: #177845;
+      --sage-soft: rgba(23, 120, 69, 0.1);
+      --shadow-sm: 0 1px 4px rgba(0, 53, 128, 0.05);
+      --shadow-md: 0 8px 24px rgba(0, 53, 128, 0.08);
+      --radius: 14px;
+      --radius-sm: 8px;
+      --font-display: Georgia, "Iowan Old Style", "Palatino Linotype", serif;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0f1520;
+      --surface: #182132;
+      --surface-soft: #141c2b;
+      --surface-tint: #1b2a44;
+      --border: #29364e;
+      --border-strong: #394b6b;
+      --ink: #edf2f9;
+      --ink-muted: #a3b3cc;
+      --ink-faint: #7485a1;
+      --accent: #6aa6ff;
+      --accent-hover: #8cbcff;
+      --accent-soft: rgba(106, 166, 255, 0.15);
+      --terracotta: #f08874;
+      --sage: #4ade80;
+      --sage-soft: rgba(74, 222, 128, 0.14);
+      --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.25);
+      --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.42);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .nordic-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      z-index: 100;
+      background: linear-gradient(90deg, #003580 0%, #003580 55%, #f8fafc 55%, #f8fafc 72%, #003580 72%, #003580 100%);
+    }
+
+    .wrap {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 26px 24px 72px;
+    }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 34px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 16px;
+      color: var(--ink);
+      text-decoration: none;
+    }
+
+    .topbar-links {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .nav-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 11px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink-muted);
+      font-size: 12.5px;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      font-family: inherit;
+      transition: border-color 0.14s, color 0.14s;
+    }
+
+    .nav-pill:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .hero-eyebrow {
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--terracotta);
+      margin-bottom: 6px;
+    }
+
+    .hero-title {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 36px;
+      font-weight: 700;
+      line-height: 1.18;
+      letter-spacing: -0.02em;
+    }
+
+    .hero-lead {
+      margin: 12px 0 0;
+      font-size: 16px;
+      color: var(--ink-muted);
+      max-width: 720px;
+    }
+
+    .ground-quote {
+      margin-top: 22px;
+      padding: 13px 16px;
+      border-left: 3px solid var(--accent);
+      background: var(--surface-tint);
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      font-size: 14px;
+      color: var(--ink-muted);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .ground-quote a {
+      color: var(--accent);
+      font-weight: 600;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .ground-quote a:hover { text-decoration: underline; }
+
+    .section-heading {
+      margin: 40px 0 14px;
+      font-family: var(--font-display);
+      font-size: 21px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .session-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px 26px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 16px;
+    }
+
+    .session-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+
+    .badge-accent { background: var(--accent-soft); color: var(--accent); }
+    .badge-soft { background: var(--surface-soft); color: var(--ink-muted); }
+    .badge-sage { background: var(--sage-soft); color: var(--sage); }
+
+    .session-title {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 23px;
+      font-weight: 700;
+      line-height: 1.28;
+    }
+
+    .session-desc {
+      margin: 9px 0 0;
+      font-size: 14.5px;
+      color: var(--ink-muted);
+    }
+
+    .stats-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 18px;
+      margin: 16px 0 18px;
+      font-size: 13px;
+      color: var(--ink-muted);
+    }
+
+    .stats-row strong { color: var(--ink); }
+
+    .progress-box {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 11px 14px;
+      margin-bottom: 18px;
+    }
+
+    .progress-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      margin-bottom: 6px;
+    }
+
+    .progress-track {
+      height: 6px;
+      border-radius: 99px;
+      background: var(--border);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: 99px;
+      background: var(--sage);
+      transition: width 0.25s ease;
+    }
+
+    .cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 10px 18px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 14px;
+      font-weight: 650;
+      text-decoration: none;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .btn:hover { border-color: var(--accent); color: var(--accent); }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+      color: #fff;
+    }
+
+    .sub-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 16px;
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      font-size: 13px;
+    }
+
+    .upcoming-card {
+      background: var(--surface-soft);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius);
+      padding: 18px 22px;
+      font-size: 14px;
+      color: var(--ink-muted);
+    }
+
+    .upcoming-card strong { color: var(--ink); }
+
+    .site-footer {
+      margin-top: 52px;
+      padding-top: 26px;
+      border-top: 1px solid var(--border);
+    }
+
+    .footer-title {
+      margin: 0 0 12px;
+      font-family: var(--font-display);
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .eco-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 8px 18px;
+      font-size: 13.5px;
+    }
+
+    .eco-list a { color: var(--ink-muted); text-decoration: none; }
+    .eco-list a strong { color: var(--ink); font-weight: 600; }
+    .eco-list a:hover { color: var(--accent); }
+    .eco-list a:hover strong { color: var(--accent); text-decoration: underline; }
+
+    .footer-meta {
+      margin-top: 20px;
+      font-size: 12.5px;
+      color: var(--ink-faint);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 14px;
+    }
+
+    .footer-meta a { color: var(--ink-muted); text-decoration: none; }
+    .footer-meta a:hover { color: var(--accent); text-decoration: underline; }
+
+    @media (max-width: 640px) {
+      .wrap { padding: 20px 16px 56px; }
+      .hero-title { font-size: 28px; }
+      .session-card { padding: 20px 18px; }
+      .session-title { font-size: 20px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="nordic-bar"></div>
+
+  <div class="wrap">
+    <nav class="topbar" aria-label="Site Navigation">
+      <a class="brand" href="index.html">
+        <span>🇫🇮</span>
+        <span>Finnish Learning Companion</span>
+      </a>
+      <div class="topbar-links">
+        <a class="nav-pill" href="https://powerpig99.github.io/french-learning/" target="_blank" rel="noopener noreferrer">🇫🇷 French Companion</a>
+        <a class="nav-pill" href="https://powerpig99.github.io/not-a-toe/" target="_blank" rel="noopener noreferrer">🌌 Not a ToE</a>
+        <button id="btnTheme" class="nav-pill" type="button">🌙 Dark</button>
+      </div>
+    </nav>
+
+    <header>
+      <div class="hero-eyebrow">Living Finnish Immersion Workspace · Puhekieli &amp; Listening First</div>
+      <h1 class="hero-title">Finnish Learning Companion</h1>
+      <p class="hero-lead">
+        Interactive TV &amp; movie immersion notes built for real spoken Finnish (<em>puhekieli</em>) — pairing Helsinki dialogue patterns with standard <em>kirjakieli</em> equivalents, native Finnish neural audio (Natural &amp; 0.75× Slow), spoken-reduction ear trainers, speaking reflexes, and local strict <em>i+1</em> Anki mining.
+      </p>
+      <div class="ground-quote">
+        <span>“Tools remain secondary scaffolding; real fluency is forged in live, out-loud first-person friction (+1).”</span>
+        <a href="https://powerpig99.github.io/not-a-toe/" target="_blank" rel="noopener noreferrer">Not a ToE (Author Blog) →</a>
+      </div>
+    </header>
+
+    <section aria-label="Media Immersion Notes">
+      <h2 class="section-heading">
+        <span>Media Immersion Notes</span>
+        <span class="badge badge-soft" id="mediaNotesCountBadge">Loading…</span>
+      </h2>
+
+      <div id="mediaNotesList"></div>
+
+      <div class="upcoming-card">
+        <strong>Upcoming Episodes &amp; Finnish Films:</strong> Each new full-episode or feature-film immersion guide (<code>Aikuiset S01E02–E10</code> and beyond) appears automatically above when built via <code>scripts/build_media_notes.py &lt;slug&gt;</code> — one unified workbook per title with Act navigation inside. Private full-media Episode Workbooks and live <code>Finnish::MediaImmersion</code> Anki decks stay local in <code>media-track/</code>.
+      </div>
+    </section>
+
+    <footer class="site-footer">
+      <h3 class="footer-title">Extended Memory &amp; Field Practice Ecosystem</h3>
+      <ul class="eco-list">
+        <li><a href="https://powerpig99.github.io/not-a-toe/" target="_blank" rel="noopener noreferrer">🌌 <strong>Not a ToE (Author Blog)</strong> — Living Book &amp; First-Person Philosophy</a></li>
+        <li><a href="https://powerpig99.github.io/french-learning/" target="_blank" rel="noopener noreferrer">🇫🇷 <strong>French Learning Companion</strong> — Tutoring Workbooks &amp; Media Immersion</a></li>
+        <li><a href="https://github.com/powerpig99/yle-finnish-learner" target="_blank" rel="noopener noreferrer">📺 <strong>YLE Finnish Learner</strong> — Immersive Chrome Extension for YLE Areena</a></li>
+        <li><a href="https://github.com/powerpig99/yki-exam" target="_blank" rel="noopener noreferrer">🗣️ <strong>YKI Exam Prep</strong> — Neural TTS Finnish Speaking Pipeline</a></li>
+        <li><a href="https://powerpig99.github.io/adult-piano-guide/" target="_blank" rel="noopener noreferrer">🎹 <strong>The Adult Piano Companion</strong> — Deliberate Practice &amp; Tool Matrix</a></li>
+        <li><a href="https://powerpig99.github.io/hunting-in-finland/" target="_blank" rel="noopener noreferrer">🌲 <strong>Hunting in Finland</strong> — Trilingual Resident Field Guide</a></li>
+        <li><a href="https://powerpig99.github.io/fishing-in-finland/" target="_blank" rel="noopener noreferrer">🎣 <strong>Fishing in Finland</strong> — Trilingual Angling &amp; Lure Manual</a></li>
+        <li><a href="https://powerpig99.github.io/helsinki-mushroom-guide/" target="_blank" rel="noopener noreferrer">🍄 <strong>Helsinki Wild Mushroom Guide</strong> — 22 Local Species &amp; Transit Spots</a></li>
+      </ul>
+      <div class="footer-meta">
+        <span>Published under open trace principles.</span>
+        <a href="https://powerpig99.github.io/not-a-toe/about/" target="_blank" rel="noopener noreferrer">About the Author</a>
+      </div>
+    </footer>
+  </div>
+
+  <script src="media-notes/catalog.js"></script>
+  <script>
+    (function () {
+      const THEME_KEY = "finnish_companion_theme";
+      const CATALOG = Array.isArray(window.MEDIA_NOTES_CATALOG) ? window.MEDIA_NOTES_CATALOG : [];
+
+      function esc(s) {
+        return String(s || "").replace(/[&<>"']/g, function (c) {
+          return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+        });
+      }
+
+      function readJSON(key) {
+        try {
+          const raw = localStorage.getItem(key);
+          return raw ? JSON.parse(raw) : null;
+        } catch (_) {
+          return null;
+        }
+      }
+
+      const mediaBadge = document.getElementById("mediaNotesCountBadge");
+      const mediaList = document.getElementById("mediaNotesList");
+      if (mediaBadge) {
+        mediaBadge.textContent = CATALOG.length + (CATALOG.length === 1 ? " Guide Live" : " Guides Live");
+      }
+      if (mediaList) {
+        if (!CATALOG.length) {
+          mediaList.innerHTML = '<div class="upcoming-card">No public guides built yet — run <code>uv run --with edge-tts python3 scripts/build_media_notes.py aikuiset-s01e01</code>.</div>';
+        } else {
+          mediaList.innerHTML = CATALOG.map(function (item) {
+            const saved = readJSON(item.storage_key);
+            const ch = saved && Array.isArray(saved.completedChapters) ? saved.completedChapters.length : 0;
+            const mastered = saved && Array.isArray(saved.masteredCards) ? saved.masteredCards.length : 0;
+            const totalCh = item.total_chapters || 4;
+            const pct = Math.min(100, Math.round((ch / totalCh) * 100));
+            let statusLabel = "Ready to Start";
+            if (ch >= totalCh) statusLabel = "✓ Completed";
+            else if (ch > 0 || mastered > 0) statusLabel = "In Progress (" + pct + "%)";
+            const actsText = item.acts_count ? " (Acts 1–" + item.acts_count + ")" : "";
+            return (
+              '<article class="session-card">' +
+                '<div class="session-meta">' +
+                  '<span class="badge badge-accent">' + esc(item.badge) + '</span>' +
+                  '<span class="badge badge-sage">' + esc(statusLabel) + '</span>' +
+                '</div>' +
+                '<h3 class="session-title">' + esc(item.card_title) + '</h3>' +
+                '<p class="session-desc">' + esc(item.card_summary) + '</p>' +
+                '<div class="stats-row">' +
+                  '<span><strong>' + totalCh + '</strong> Guided Chapters' + esc(actsText) + '</span>' +
+                  '<span><strong>' + item.vocab_count + '</strong> Core Expressions</span>' +
+                  '<span><strong>' + item.cultural_count + '</strong> Slang &amp; Cultural Notes</span>' +
+                  '<span><strong>' + item.audio_clip_count + '</strong> Native FI Audio Clips (Noora &amp; Harri)</span>' +
+                '</div>' +
+                '<div class="progress-box">' +
+                  '<div class="progress-top">' +
+                    '<span>Your Local Browser Progress</span>' +
+                    '<span>' + ch + ' / ' + totalCh + ' chapters · ' + mastered + ' / ' + item.vocab_count + ' expressions mastered</span>' +
+                  '</div>' +
+                  '<div class="progress-track">' +
+                    '<div class="progress-fill" style="width: ' + pct + '%;"></div>' +
+                  '</div>' +
+                '</div>' +
+                '<div class="cta-row">' +
+                  '<a class="btn btn-primary" href="' + esc(item.href) + '">Open ' + esc(item.short_title) + ' Immersion Notes →</a>' +
+                '</div>' +
+                '<div class="sub-links">' +
+                  '<span style="color: var(--ink-faint);">Copyright-safe public study notes with original practice sentences &amp; neural audio · Private local Workbooks &amp; Anki decks stay local in <code>media-track/</code>.</span>' +
+                '</div>' +
+              '</article>'
+            );
+          }).join("");
+        }
+      }
+
+      const btnTheme = document.getElementById("btnTheme");
+      function applyTheme(theme) {
+        const mode = theme === "dark" ? "dark" : "light";
+        document.documentElement.setAttribute("data-theme", mode);
+        btnTheme.textContent = mode === "dark" ? "☀️ Light" : "🌙 Dark";
+      }
+
+      let currentTheme =
+        (function () {
+          try { return localStorage.getItem(THEME_KEY); } catch (_) { return null; }
+        })() || "light";
+      applyTheme(currentTheme);
+
+      btnTheme.addEventListener("click", function () {
+        currentTheme = currentTheme === "dark" ? "light" : "dark";
+        applyTheme(currentTheme);
+        try {
+          localStorage.setItem(THEME_KEY, currentTheme);
+          CATALOG.forEach(function (item) {
+            const s = readJSON(item.storage_key);
+            if (s) localStorage.setItem(item.storage_key, JSON.stringify(Object.assign({}, s, { theme: currentTheme })));
+          });
+        } catch (_) {}
+      });
+    })();
+  </script>
+</body>
+</html>
