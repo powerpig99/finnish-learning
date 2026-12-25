@@ -103,7 +103,7 @@ class SlowTtsConfig(BaseModel):
     enabled: bool = True
     mode: Literal["spoken_reduction", "all", "off"] = "spoken_reduction"
     voice_f: str = "fi-FI-NooraNeural"
-    voice_m: str = "fi-FI-HarriNeural"
+    voice_m: str = "fi-FI-NooraNeural"  # Switch back to "fi-FI-HarriNeural" when upstream WS 1006 drops resolve
     slow_rate: str = "-25%"
 
 

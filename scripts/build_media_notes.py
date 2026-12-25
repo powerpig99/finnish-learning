@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """
 Builds copyright-safe public Finnish Media Immersion study workbooks under `media-notes/<slug>/`:
-1. Native Finnish neural MP3 audio (fi-FI-NooraNeural & fi-FI-HarriNeural) at both Natural (+0%)
-   and Slow (0.75x / -25%) speeds using edge-tts.
+1. Native Finnish neural MP3 audio (fi-FI-NooraNeural default; dual-voice ready once HarriNeural
+   upstream WS 1006 drops resolve) at both Natural (+0%) and Slow (0.75x / -25%) speeds using edge-tts.
 2. Structured JavaScript dataset (`media-notes/<slug>/data.js`) + thin `index.html` shell
    referencing shared `media-notes/assets/{styles.css,app.js}`.
 3. Rebuilds `media-notes/catalog.js` so root `index.html` renders all guides dynamically.
@@ -28,7 +28,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 
 VOICES = {
     "F": "fi-FI-NooraNeural",
-    "M": "fi-FI-HarriNeural",
+    "M": "fi-FI-NooraNeural",  # Switch back to "fi-FI-HarriNeural" when Microsoft resolves upstream WS 1006 drops
 }
 SLOW_RATE = "-25%"
 
@@ -319,11 +319,13 @@ async def synthesize_all(jobs: list[tuple[str, str, str, str]], audio_dir: Path)
         tmp = out.with_suffix(".mp3.tmp")
         async with sem:
             for attempt in range(4):
-                used_fallback = attempt >= 2 and voice_code == "M"
+                used_fallback = bool(attempt >= 3 and VOICES["F"] != voice)
                 active_voice = VOICES["F"] if used_fallback else voice
                 try:
-                    comm = edge_tts.Communicate(text=spoken, voice=active_voice, rate=rate)
-                    await asyncio.wait_for(comm.save(str(tmp)), timeout=16.0)
+                    comm = edge_tts.Communicate(
+                        text=spoken, voice=active_voice, rate=rate, max_retries=0
+                    )
+                    await asyncio.wait_for(comm.save(str(tmp)), timeout=8.0)
                     if tmp.exists() and tmp.stat().st_size > 500:
                         tmp.replace(out)
                         generated += 1
@@ -342,7 +344,7 @@ async def synthesize_all(jobs: list[tuple[str, str, str, str]], audio_dir: Path)
                     tmp.unlink(missing_ok=True)
                     if attempt == 3:
                         raise
-                    await asyncio.sleep(0.7 * (attempt + 1))
+                    await asyncio.sleep(0.25 * (attempt + 1))
 
     await asyncio.gather(*(_one(f, t, v, r) for f, t, v, r in jobs))
     return generated, reused

@@ -1,7 +1,17 @@
-"""Tests for boundary-clamped audio slicing bounds and condensed interval merging."""
+"""Tests for boundary-clamped audio slicing bounds, condensed interval merging, and TTS retry hygiene."""
 
+import asyncio
+from pathlib import Path
+import sys
+import types
+
+from fi_media.config import load_config
 from fi_media.models import AlignedLine
-from fi_media.stage5_media import compute_clamped_clip_bounds, merge_speech_intervals
+from fi_media.stage5_media import (
+    _synthesize_edge_tts_jobs,
+    compute_clamped_clip_bounds,
+    merge_speech_intervals,
+)
 
 
 def _line(lid: str, start: float, end: float) -> AlignedLine:
@@ -29,3 +39,36 @@ def test_merge_speech_intervals_merges_close_segments():
     assert len(merged) == 2
     assert merged[0] == (0.85, 3.15)
     assert merged[1] == (5.85, 7.15)
+
+
+def test_tts_config_defaults_and_no_nested_retries(tmp_path: Path, monkeypatch):
+    cfg = load_config()
+    assert cfg.media.slow_tts.voice_f == "fi-FI-NooraNeural"
+    assert cfg.media.slow_tts.voice_m == "fi-FI-NooraNeural"
+    assert (cfg.nlp.min_words, cfg.nlp.max_words) == (2, 16)
+    assert (cfg.nlp.min_duration_sec, cfg.nlp.max_duration_sec) == (1.0, 8.0)
+
+    seen_kwargs: list[dict] = []
+
+    class FakeCommunicate:
+        def __init__(self, **kwargs):
+            seen_kwargs.append(kwargs)
+
+        async def save(self, path: str) -> None:
+            Path(path).write_bytes(b"\x00" * 600)
+
+    fake_mod = types.ModuleType("edge_tts")
+    fake_mod.Communicate = FakeCommunicate
+    monkeypatch.setitem(sys.modules, "edge_tts", fake_mod)
+
+    out_mp3 = tmp_path / "c1_slow.mp3"
+    done, fallbacks = asyncio.run(
+        _synthesize_edge_tts_jobs(
+            [("Mitä helvettiä?", "fi-FI-NooraNeural", "-25%", out_mp3)],
+            fallback_voice="fi-FI-NooraNeural",
+        )
+    )
+    assert done == 1
+    assert fallbacks == 0
+    assert out_mp3.exists() and out_mp3.stat().st_size == 600
+    assert seen_kwargs and seen_kwargs[0]["max_retries"] == 0

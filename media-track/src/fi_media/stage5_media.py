@@ -237,11 +237,13 @@ async def _synthesize_edge_tts_jobs(
         async with sem:
             out_path.parent.mkdir(parents=True, exist_ok=True)
             for attempt in range(4):
-                used_fallback = bool(attempt >= 2 and fallback_voice and fallback_voice != voice)
+                used_fallback = bool(attempt >= 3 and fallback_voice and fallback_voice != voice)
                 active_voice = fallback_voice if used_fallback and fallback_voice else voice
                 try:
-                    comm = edge_tts.Communicate(text=spoken, voice=active_voice, rate=rate)
-                    await asyncio.wait_for(comm.save(str(tmp_path)), timeout=16.0)
+                    comm = edge_tts.Communicate(
+                        text=spoken, voice=active_voice, rate=rate, max_retries=0
+                    )
+                    await asyncio.wait_for(comm.save(str(tmp_path)), timeout=8.0)
                     if tmp_path.exists() and tmp_path.stat().st_size > 500:
                         tmp_path.replace(out_path)
                         done += 1
@@ -258,7 +260,7 @@ async def _synthesize_edge_tts_jobs(
                     tmp_path.unlink(missing_ok=True)
                     if attempt == 3:
                         raise
-                    await asyncio.sleep(0.7 * (attempt + 1))
+                    await asyncio.sleep(0.25 * (attempt + 1))
 
     await asyncio.gather(*(_one(t, v, r, p) for t, v, r, p in jobs))
     return done, fallbacks
