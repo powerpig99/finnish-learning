@@ -8,6 +8,7 @@ from fi_media.pos_map import FinnishFrequencyIndex, TokenLemma
 from fi_media.stage3_filter import (
     _is_clean_single_speaker,
     _is_likely_english_only,
+    _line_within_bounds,
     score_and_select_candidates,
 )
 
@@ -36,8 +37,58 @@ def test_yle_single_dash_two_speaker_filter():
     assert not _is_clean_single_speaker(_mk("Yks, kaks ja kolme. Tykkään. -Vihaan."))
     assert not _is_clean_single_speaker(_mk("Oletko varma? -En oikeasti."))
     assert not _is_clean_single_speaker(_mk("-Moi! -Moi vaan!"))
+    assert not _is_clean_single_speaker(_mk("Warm it up, la la-la la la."))
+    assert not _is_clean_single_speaker(_mk("Pour les hommes, c'est commode."))
     assert _is_clean_single_speaker(_mk("Tää kahvila-asia on nyt ihan hoidettu."))
     assert _is_clean_single_speaker(_mk("Mä haluun skoolata sille tänään."))
+
+
+def test_stage3_honors_config_bounds_in_strict_mode(tmp_path: Path):
+    tsv = tmp_path / "fi_freq.tsv"
+    tsv.write_text("lemma\tzipf\nhelvetti\t4.20\n", encoding="utf-8")
+    freq = FinnishFrequencyIndex(tsv, use_wordfreq=False)
+    cfg = PipelineConfig()  # min_words=2, min_duration_sec=1.0, max_words=16, max_duration_sec=8.0
+
+    ok_2w = AlignedLine(
+        line_id="ep_2w",
+        seg_id="s1",
+        chunk_idx=1,
+        start=1.0,
+        end=2.1,  # 1.1s >= 1.0s (previously blocked by hardcoded 1.2s & min_words=3)
+        asr_text="Mitä helvettiä?",
+        srt_text="Mitä helvettiä?",
+        diff_type="clean_match",
+        adjudicated_verbatim="Mitä helvettiä?",
+        standard_written="Mitä helvettiä?",
+    )
+    too_short = AlignedLine(
+        line_id="ep_short",
+        seg_id="s2",
+        chunk_idx=1,
+        start=5.0,
+        end=5.7,  # 0.7s < 1.0s
+        asr_text="Totta munassa.",
+        srt_text="Totta munassa.",
+        diff_type="clean_match",
+        adjudicated_verbatim="Totta munassa.",
+        standard_written="Totta kai.",
+    )
+    assert _line_within_bounds(ok_2w, cfg)
+    assert not _line_within_bounds(too_short, cfg)
+
+    line_tokens = {
+        "ep_2w": [TokenLemma("Mitä", "mikä", "PRON"), TokenLemma("helvettiä", "helvetti", "NOUN")],
+        "ep_short": [TokenLemma("Totta", "tosi", "ADJ"), TokenLemma("kai", "kai", "ADV")],
+    }
+    known = {("helvetti", "NOUN"), ("tosi", "ADJ")}
+    mwes = [
+        ExtractedMwe(line_id="ep_2w", expression="Mitä helvettiä?", canonical_mwe="mitä helvettiä", is_spoken_chunk=True),
+        ExtractedMwe(line_id="ep_short", expression="Totta munassa", canonical_mwe="totta munassa", is_spoken_chunk=True),
+    ]
+    doc = score_and_select_candidates(
+        "ep", [ok_2w, too_short], line_tokens, known, {k[0] for k in known}, freq, cfg, mwe_items=mwes, mode="strict_i_plus_1"
+    )
+    assert [c.target_lemma for c in doc.candidates] == ["mitä helvettiä"]
 
 
 def test_strict_i_plus_1_vs_puhekieli_mode(tmp_path: Path):

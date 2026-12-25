@@ -27,9 +27,19 @@ def test_has_finnish_puhekieli_features():
     assert has_finnish_puhekieli_features("Anteeks, että me puhutaan tällasii.")
     assert has_finnish_puhekieli_features("Kauan ootte tapaillu?")
     assert has_finnish_puhekieli_features("Pari viikkoo.")
-    # Standard kirjakieli should not trigger false puhekieli alerts
+    # Regressions from S01E01/S01E02: standalone participles, clitics, productive puhekieli
+    assert has_finnish_puhekieli_features("Se kutsui ite ittensä.")
+    assert has_finnish_puhekieli_features("Oisko parempi ilman rintsikoita?")
+    assert has_finnish_puhekieli_features("Yes, nähään. Moi.")
+    assert has_finnish_puhekieli_features("Ilmaseks sait kuitenkin vahingossa.")
+    assert has_finnish_puhekieli_features("Hyi saatana. Anna mullekin.")
+    assert has_finnish_puhekieli_features("Se oli tullu ajoissa.")
+    assert has_finnish_puhekieli_features("Iskä! Tota varten on jooga.")
+    # Standard kirjakieli and non-Finnish lyrics should not trigger false puhekieli alerts
     assert not has_finnish_puhekieli_features("Kaikki yrittää olla hyviä ihmisiä.")
     assert not has_finnish_puhekieli_features("Oona perustaa uuden kahvilan.")
+    assert not has_finnish_puhekieli_features("Warm it up, la la-la la la.")
+    assert not has_finnish_puhekieli_features("Pour les hommes,")
 
 
 def test_load_yle_vtt_and_pair_routes_puhekieli_even_on_exact_match(tmp_path: Path):

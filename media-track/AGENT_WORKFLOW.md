@@ -17,7 +17,7 @@ One resumable loop processes any Finnish TV episode or feature film end-to-end w
      - **Axis-split (> 80 cards):** Read `prompts/guide_macro_overview.md` for `stage4_guide_episode_overview_response.json` and `prompts/guide_card_enricher.md` for each `stage4_guide_episode_cards_shardNN_response.json`.
    - **Gate 4 — Curation (`curation/review_queue_episode.yaml`):** Review/edit decisions (`approve` / `skip` / `known`), then finish with:
      ```bash
-     uv run fi-pipe run -e <ep> --from-yaml --apkg   # slices media, builds Episode Workbook, auto-syncs Anki + AnkiWeb & writes .apkg
+     uv run fi-pipe run -e <ep> --from-yaml --apkg   # slices media, builds Episode Workbook, auto-launches & syncs Anki + AnkiWeb & writes .apkg
      ```
 
 3. **Optional — Public Copyright-Safe `Media Immersion Notes`:**

@@ -61,3 +61,7 @@ def test_finnish_freq_index_live_wordfreq_and_voikko():
             assert idx.is_uninflected_english_loan(en_word), en_word
         for fi_word in ("auto", "tie", "tee", "skoolata", "deittailla", "frendi", "bisse", "törkeä"):
             assert not idx.is_uninflected_english_loan(fi_word), fi_word
+        # Mid-sentence capitalized proper names resolve to PROPN while lowercase common words stay content POS
+        assert voikko.lemmatize_token("Aatamia", "NOUN", is_mid_sentence_capitalized=True) == ("aatami", "PROPN")
+        assert voikko.lemmatize_token("Kuisman", "NOUN", is_mid_sentence_capitalized=True) == ("kuisma", "PROPN")
+        assert voikko.lemmatize_token("rento", "ADJ", is_mid_sentence_capitalized=False) == ("rento", "ADJ")

@@ -34,6 +34,16 @@ from fi_media.models import (
     TranscriptSegment,
     WhisperXDocument,
 )
+from fi_media.pos_map import FinnishFrequencyIndex, get_voikko
+
+_PUHEKIELI_FREQ_INDEX: FinnishFrequencyIndex | None = None
+
+
+def _get_puhekieli_freq_index() -> FinnishFrequencyIndex:
+    global _PUHEKIELI_FREQ_INDEX
+    if _PUHEKIELI_FREQ_INDEX is None:
+        _PUHEKIELI_FREQ_INDEX = FinnishFrequencyIndex(use_wordfreq=True)
+    return _PUHEKIELI_FREQ_INDEX
 
 console = Console()
 
@@ -59,26 +69,27 @@ WHISPER_HALLUCINATION_RE = re.compile(
 # even when Whisper ASR and Yle subtitles both transcribe the spoken puhekieli verbatim.
 PUHEKIELI_TOKEN_RE = re.compile(
     r"(?:^|\s)("
-    # Spoken pronouns & cases
-    r"mä|mää|mun|mua|mulle|mulla|mul|multa|musta|mäkin|mäkään|"
-    r"sä|sää|sun|sua|sulle|sulla|sul|sulta|susta|säkin|säkään|"
-    r"tää|tän|tätä|tälle|tällä|tältä|tästä|toi|ton|tolle|tolla|tolta|tosta|"
+    # Spoken pronouns & cases (with optional Finnish clitics)
+    r"(?:mä|mää|mun|mua|mulle|mulla|mul|multa|musta|"
+    r"sä|sää|sun|sua|sulle|sulla|sul|sulta|susta|"
+    r"tää|tän|tätä|tälle|tällä|tältä|tästä|täs|toi|ton|tolle|tolla|tolta|tosta|tossa|"
+    r"ite|itte|ittensä|itteni|ittes|itelle)(?:kin|kään|han|hän|pa|pä)?|"
     r"ketä|kuka|mitää|mitäköhän|"
     # Spoken olla / tulla / mennä / nähdä / tietää / haluta / voida / pitää
-    r"oon|oot|ootte|oo|ookko|ootsä|etköhän|enks|eks|onks|onko|"
-    r"tuu|tuun|tuut|tuutte|mee|meen|meet|meette|tee|teen|nää|näät|tiiä|tiä|"
+    r"oon|oot|ootte|oo|ookko|ootko|ootsä|ois|oisit|oisivat|oisko|olisko|oliks|voiks|saaks|eiks|etköhän|enks|eks|onks|onko|miks|"
+    r"tuu|tuun|tuut|tuutte|mee|meen|meet|meette|tee|teen|tehään|nää|näät|nähään|tiiä|tiä|oota|"
     r"haluun|haluut|haluu|halutaan|pystyy|pystyn|tarvii|tartte|tarttee|pitää|"
     r"aattelen|aattelin|aatteli|aatella|meinaa|meinaan|meinaat|meinasin|"
     # Common spoken particles, contractions & postpositions
     r"kaa|kans|kanssa|niinku|niiku|silleen|sillee|tälleen|tällee|jotenki|mitenki|"
     r"kuitenki|tietenki|ainaki|ehkäpä|oikeesti|ihanasti|hirveesti|kauheesti|"
     r"semmonen|semmosta|semmoset|semmosii|tämmönen|tämmöstä|tämmösii|tällanen|tällasii|"
-    r"sellanen|sellasii|tommonen|tommosta|tommosii|joku|jotai|jotain|jossai|missää|"
+    r"sellanen|sellasii|tommonen|tommosta|tommosii|joku|jotai|jotain|jossai|missää|tota|"
     r"anteeks|kiitti|moikka|heippa|tsau|joo|juu|jep|jeba|okei|vittu|vitun|paska|paskaa|"
-    r"melkeen|melkee|oikeen|kauheen|hirveen|paljo|vähä|sit|sitte|ny|nytten|mut|et|ku|joskus|"
+    r"melkeen|melkee|oikeen|kauheen|hirveen|hirvee|vaikee|törkeetä|ilmaseks|seuraavaks|paljo|vähä|puol|sit|sitte|ny|nytten|mut|et|ku|joskus|"
     r"tänää|huomen|eile|viikkoo|kuukautta|vuotta|kertaa|"
-    # Dropped final -t in -nut/-nyt participles (e.g. "ollu", "sanonu", "tapaillu", "käyny", "tehny")
-    r"[a-zäöå]{2,}(?:ollu|tullu|menny|käyny|tehny|nähny|sanonu|saanu|jääny|päässy|ottanu|antanu|laittanu|tapaillu|eroillu|puhunu|kuullu|luullu|tietäny|halunnu|pystyny)"
+    # Dropped final -t in -nut/-nyt participles (standalone or prefixed: "ollu", "tullu", "tapaillu", "miettiny")
+    r"(?:[a-zäöå]*)(?:ollu|tullu|menny|käyny|tehny|nähny|sanonu|saanu|jääny|päässy|ottanu|antanu|laittanu|tapaillu|eroillu|puhunu|kuullu|luullu|tietäny|halunnu|pystyny|miettiny|tajunnu|avannu|seurannu|viittiny|perunu|ehtiny)"
     r")(?=$|\s|[.,!?;:])",
     flags=re.IGNORECASE,
 )
@@ -156,6 +167,35 @@ def has_finnish_puhekieli_features(text: str) -> bool:
         tok = m.group(0).strip()
         if tok not in STANDARD_LONG_VOWEL_OK and tok.endswith(("ii", "oo", "olee", "haluu", "melkee")):
             return True
+
+    # Morphological check via Voikko FST: catch productive puhekieli reductions/colloquialisms
+    # (e.g. "oisko", "nähään", "ilmaseks", "rempasta") on Finnish lines without hardcoding a closed wordlist.
+    voikko = get_voikko()
+    if voikko.available:
+        word_matches = [m for m in re.finditer(r"[A-Za-zÄÖÅäöå]+", text) if len(m.group(0)) >= 2]
+        if word_matches:
+            analyses_list = [(m, voikko.analyze(m.group(0))) for m in word_matches]
+            has_fi_word = any(
+                any(a.get("CLASS") != "lyhenne" for a in anas) for _, anas in analyses_list
+            )
+            if has_fi_word:
+                freq_idx = _get_puhekieli_freq_index()
+                for m, anas in analyses_list:
+                    if anas:
+                        continue
+                    w = m.group(0)
+                    prefix = text[: m.start()]
+                    is_mid_cap = (
+                        m.start() > 0
+                        and bool(prefix.strip())
+                        and not re.search(r'[.!?…]["”»\')\]]*\s*$', prefix)
+                        and w[0].isupper()
+                    )
+                    if is_mid_cap:
+                        continue
+                    if freq_idx.is_uninflected_english_loan(w.lower()):
+                        continue
+                    return True
     return False
 
 

@@ -35,6 +35,7 @@ from fi_media.pos_map import (
     FinnishFrequencyIndex,
     FinnishLemmatizer,
     TokenLemma,
+    get_voikko,
 )
 
 console = Console()
@@ -97,6 +98,16 @@ VALID_UTTERANCE_START_RE = re.compile(r'^[«"“\'(\[]?[A-ZÄÖÅ0-9]')
 VALID_UTTERANCE_END_RE = re.compile(r'[.!?][»"”\')\] ]*$')
 
 
+def _line_within_bounds(line: AlignedLine, cfg: PipelineConfig) -> bool:
+    wc = _word_count(line.adjudicated_verbatim)
+    if wc < cfg.nlp.min_words or wc > cfg.nlp.max_words:
+        return False
+    dur = round(line.end - line.start, 3)
+    if dur < cfg.nlp.min_duration_sec or dur > cfg.nlp.max_duration_sec:
+        return False
+    return True
+
+
 def _is_clean_single_speaker(line: AlignedLine) -> bool:
     txt = (line.adjudicated_verbatim or "").strip()
     if not txt:
@@ -111,6 +122,16 @@ def _is_clean_single_speaker(line: AlignedLine) -> bool:
         return False
     if not VALID_UTTERANCE_END_RE.search(txt):
         return False
+    voikko = get_voikko()
+    if voikko.available:
+        check_txt = (line.standard_written or txt).strip()
+        if not any(ch in check_txt.lower() for ch in ("ä", "ö", "å")):
+            words = [w for w in re.findall(r"[A-Za-zÄÖÅäöå]+", check_txt) if len(w) >= 2]
+            if not any(
+                any(a.get("CLASS") != "lyhenne" for a in voikko.analyze(w))
+                for w in words
+            ):
+                return False
     return True
 
 
@@ -135,10 +156,6 @@ def score_and_select_candidates(
     """
     active_mode: LearnerMode = mode or cfg.nlp.mode
     is_strict = active_mode == "strict_i_plus_1"
-    min_words = max(3, cfg.nlp.min_words) if is_strict else cfg.nlp.min_words
-    max_words = cfg.nlp.max_words
-    min_dur = max(1.2, cfg.nlp.min_duration_sec) if is_strict else cfg.nlp.min_duration_sec
-    max_dur = cfg.nlp.max_duration_sec
     skip_lines = existing_line_ids or set()
     used_cids = set(existing_card_ids or set())
 
@@ -171,11 +188,7 @@ def score_and_select_candidates(
         if line.line_id in skip_lines:
             continue
 
-        wc = _word_count(line.adjudicated_verbatim)
-        dur = round(line.end - line.start, 3)
-        if wc < min_words or wc > max_words:
-            continue
-        if dur < min_dur or dur > max_dur:
+        if not _line_within_bounds(line, cfg):
             continue
         if not _is_clean_single_speaker(line):
             continue
@@ -442,16 +455,15 @@ def prepare_filter(
             {"surface": t.surface, "lemma": t.lemma, "pos": t.pos, "is_stop": t.is_stop}
             for t in toks
         ]
-        if not toks or ln.line_id in existing_lines or not _is_clean_single_speaker(ln):
+        if not toks or ln.line_id in existing_lines or not _line_within_bounds(ln, cfg) or not _is_clean_single_speaker(ln):
             continue
         unique_toks = {(t.lemma, t.pos) for t in toks if t.pos in CONTENT_TARGET_POS and t.lemma not in TRIVIAL_FI_FUNCTION_WORDS}
         unknown_cnt = sum(
             1 for lem, pos in unique_toks if (lem, pos) not in known_keys and lem not in known_strings
         )
         known_ratio = round(1.0 - (unknown_cnt / max(1, len(unique_toks))), 3)
-        wc = _word_count(ln.adjudicated_verbatim)
         # In strict_i_plus_1: inspect 0-unknown lines (hidden idioms!) and 1-unknown lines (idiomatic/phrasal verbs)
-        if unknown_cnt == 0 and wc >= 2:
+        if unknown_cnt == 0:
             mwe_items.append(
                 MweTaskItem(
                     line_id=ln.line_id,
@@ -462,7 +474,7 @@ def prepare_filter(
                     known_ratio=known_ratio,
                 )
             )
-        elif unknown_cnt <= (1 if mode == "strict_i_plus_1" else 2) and 2 <= wc <= 12:
+        elif unknown_cnt <= (1 if mode == "strict_i_plus_1" else 2):
             mwe_items.append(
                 MweTaskItem(
                     line_id=ln.line_id,

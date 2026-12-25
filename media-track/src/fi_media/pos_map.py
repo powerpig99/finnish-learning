@@ -16,6 +16,8 @@ SKIP_UD_POS = {"PUNCT", "SPACE", "SYM", "NUM", "X", "PROPN"}
 COMPOUND_HASH_RE = re.compile(r"[#|]")
 VALID_FI_TOKEN_RE = re.compile(r"^[a-zäöåéšž-]+$", flags=re.IGNORECASE)
 
+PROPN_VOIKKO_CLASSES = {"etunimi", "sukunimi", "paikannimi", "nimi"}
+
 VOIKKO_CLASS_TO_UD: dict[str, str] = {
     "teonsana": "VERB",
     "nimisana": "NOUN",
@@ -28,6 +30,10 @@ VOIKKO_CLASS_TO_UD: dict[str, str] = {
     "huudahdussana": "INTJ",
     "lukusana": "NUM",
     "kieltosana": "AUX",
+    "etunimi": "PROPN",
+    "sukunimi": "PROPN",
+    "paikannimi": "PROPN",
+    "nimi": "PROPN",
 }
 
 UD_TO_VOIKKO_CLASSES: dict[str, set[str]] = {
@@ -145,12 +151,27 @@ class VoikkoAnalyzer:
             self._lib.voikko_free_mor_analysis(res)
         return analyses
 
-    def lemmatize_token(self, surface: str, ud_pos: str) -> tuple[str | None, str | None]:
+    def lemmatize_token(
+        self,
+        surface: str,
+        ud_pos: str,
+        *,
+        is_mid_sentence_capitalized: bool = False,
+    ) -> tuple[str | None, str | None]:
         """Return (baseform, refined_ud_pos) matching spaCy's UD POS when Voikko recognizes `surface`."""
         clean_surface = (surface or "").strip("-–—«»\"'’ ")
         analyses = self.analyze(clean_surface)
         if not analyses:
             return None, None
+        if all(a.get("CLASS") in PROPN_VOIKKO_CLASSES for a in analyses):
+            bf = clean_finnish_lemma(analyses[0].get("BASEFORM", ""))
+            return (bf or None), "PROPN"
+        if is_mid_sentence_capitalized:
+            for a in analyses:
+                raw_bf = a.get("BASEFORM", "")
+                if a.get("CLASS") in PROPN_VOIKKO_CLASSES and raw_bf[:1].isupper():
+                    bf = clean_finnish_lemma(raw_bf)
+                    return (bf or None), "PROPN"
         up_pos = ud_pos.upper()
         preferred_classes = UD_TO_VOIKKO_CLASSES.get(up_pos, set())
         chosen = None
@@ -448,10 +469,20 @@ class FinnishLemmatizer:
                 continue
             raw_lemma = clean_finnish_lemma(tok.lemma_ or tok.text)
             if voikko.available:
-                v_lem, v_pos = voikko.lemmatize_token(tok.text, pos)
+                is_mid_cap = (
+                    not bool(tok.is_sent_start)
+                    and tok.i > 0
+                    and tok.text[:1].isupper()
+                    and not tok.text.isupper()
+                )
+                v_lem, v_pos = voikko.lemmatize_token(
+                    tok.text, pos, is_mid_sentence_capitalized=is_mid_cap
+                )
+                if v_pos in SKIP_UD_POS:
+                    continue
                 if v_lem:
                     raw_lemma = v_lem
-                    if v_pos and v_pos not in SKIP_UD_POS:
+                    if v_pos:
                         pos = v_pos
             if not raw_lemma or len(raw_lemma) < 2:
                 continue
