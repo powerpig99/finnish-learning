@@ -9,14 +9,18 @@ Builds copyright-safe public Finnish Media Immersion study workbooks under `medi
 
 Usage:
   uv run --directory media-track python ../scripts/build_media_notes.py aikuiset-s01e01
+  uv run --directory media-track python ../scripts/build_media_notes.py aikuiset-s01e05 --verify-only
+  uv run --directory media-track python ../scripts/build_media_notes.py --catalog-only
 """
 
 from __future__ import annotations
 
+import argparse
 import asyncio
 import html
 import importlib
 import json
+import re
 import sys
 import time
 from pathlib import Path
@@ -31,6 +35,24 @@ VOICES = {
     "M": "fi-FI-NooraNeural",  # Switch back to "fi-FI-HarriNeural" when Microsoft resolves upstream WS 1006 drops
 }
 SLOW_RATE = "-25%"
+
+# Recurring Aikuiset series character names that must never appear in copyright-safe public study sentences
+DEFAULT_SERIES_CHARACTER_NAMES = {
+    "oona",
+    "arttu",
+    "kuisma",
+    "yola",
+    "pirkka",
+    "sanna",
+    "tuomas",
+    "jami",
+    "lenni",
+    "birgitta",
+    "markku",
+    "pipsa",
+}
+
+WORD_RE = re.compile(r"[a-zäöåéšž]+", flags=re.IGNORECASE)
 
 TTS_REPLACEMENTS = [
     (" → ", " ... "),
@@ -394,17 +416,236 @@ def rebuild_catalog() -> Path:
     return catalog_path
 
 
+def _norm_words(text: str) -> list[str]:
+    return WORD_RE.findall((text or "").lower())
+
+
+def _ngrams(words: list[str], n: int = 4) -> set[tuple[str, ...]]:
+    return {tuple(words[i : i + n]) for i in range(max(0, len(words) - n + 1))}
+
+
+def verify_media_notes_module(
+    mod,
+    slug: str,
+    *,
+    check_copyright: bool = True,
+    extra_excluded_names: set[str] | None = None,
+) -> dict[str, int]:
+    """
+    Deterministic schema & copyright-safety gate for public Media Immersion Notes modules:
+    - Validates required META fields, non-empty sections, unique IDs, and valid voice codes.
+    - When local `media-track/episodes/<ep_id>/work/aligned_lines.json` exists and `check_copyright=True`,
+      enforces 0 exact sentence matches, 0 4-gram overlaps, and 0 series character names across all
+      study sentences before any TTS synthesis or HTML publishing runs.
+    """
+    errors: list[str] = []
+    meta = getattr(mod, "META", None) or {}
+    for req_key in (
+        "slug",
+        "order",
+        "storage_key",
+        "short_title",
+        "card_title",
+        "card_summary",
+        "title",
+        "lead",
+        "context_summary",
+        "total_chapters",
+    ):
+        if not meta.get(req_key):
+            errors.append(f"META missing required field: {req_key}")
+    if meta.get("slug") != slug:
+        errors.append(f"META['slug']={meta.get('slug')!r} does not match requested slug {slug!r}")
+
+    seen_ids: set[str] = set()
+    study_sentences: list[tuple[str, str]] = []
+
+    def _check_item(item: dict, section: str, text_fields: tuple[str, ...]) -> None:
+        item_id = (item.get("id") or "").strip()
+        if not item_id:
+            errors.append(f"{section}: item missing 'id'")
+        elif item_id in seen_ids:
+            errors.append(f"{section}: duplicate id {item_id!r}")
+        else:
+            seen_ids.add(item_id)
+        voice = item.get("voice")
+        if voice not in VOICES:
+            errors.append(f"{section} {item_id}: invalid voice {voice!r}")
+        for fld in text_fields:
+            val = (item.get(fld) or "").strip()
+            if not val:
+                errors.append(f"{section} {item_id}: empty field {fld!r}")
+            else:
+                study_sentences.append((f"{item_id}:{fld}", val))
+
+    acts = getattr(mod, "ACTS", [])
+    vocab = getattr(mod, "VOCAB_ITEMS", [])
+    grammar = getattr(mod, "GRAMMAR_PATTERNS", [])
+    cultural = getattr(mod, "CULTURAL_NOTES", [])
+    ear = getattr(mod, "EAR_DRILLS", [])
+    sit = getattr(mod, "SITUATIONAL_DRILLS", [])
+
+    if not acts:
+        errors.append("ACTS is empty")
+    if not vocab:
+        errors.append("VOCAB_ITEMS is empty")
+    if not grammar:
+        errors.append("GRAMMAR_PATTERNS is empty")
+    if not cultural:
+        errors.append("CULTURAL_NOTES is empty")
+    if not ear:
+        errors.append("EAR_DRILLS is empty")
+    if not sit:
+        errors.append("SITUATIONAL_DRILLS is empty")
+
+    for it in vocab:
+        _check_item(it, "VOCAB_ITEMS", ("spoken", "standard"))
+        for fld in ("term", "pos", "register", "meaning", "usage", "english", "ipa_cue"):
+            if not str(it.get(fld) or "").strip():
+                errors.append(f"VOCAB_ITEMS {it.get('id')}: empty field {fld!r}")
+    for grp in grammar:
+        for ex in grp.get("examples") or []:
+            _check_item(ex, "GRAMMAR_PATTERNS", ("spoken", "standard"))
+            if not str(ex.get("english") or "").strip():
+                errors.append(f"GRAMMAR_PATTERNS {ex.get('id')}: empty field 'english'")
+    for it in cultural:
+        _check_item(it, "CULTURAL_NOTES", ("finnish",))
+        for fld in ("term", "register", "explanation", "english", "ipa_cue"):
+            if not str(it.get(fld) or "").strip():
+                errors.append(f"CULTURAL_NOTES {it.get('id')}: empty field {fld!r}")
+    for it in ear:
+        _check_item(it, "EAR_DRILLS", ("spoken", "standard"))
+        for fld in ("question", "english", "explain"):
+            if not str(it.get(fld) or "").strip():
+                errors.append(f"EAR_DRILLS {it.get('id')}: empty field {fld!r}")
+        opts = it.get("options") or []
+        corr = it.get("correct")
+        if not isinstance(opts, list) or len(opts) < 2 or not isinstance(corr, int) or not (0 <= corr < len(opts)):
+            errors.append(f"EAR_DRILLS {it.get('id')}: invalid options/correct")
+    for it in sit:
+        _check_item(it, "SITUATIONAL_DRILLS", ("model_spoken", "model_standard"))
+        for fld in ("prompt", "hint", "english"):
+            if not str(it.get(fld) or "").strip():
+                errors.append(f"SITUATIONAL_DRILLS {it.get('id')}: empty field {fld!r}")
+
+    exact_hits = 0
+    ngram_hits = 0
+    char_hits = 0
+
+    if check_copyright:
+        excluded_names = set(DEFAULT_SERIES_CHARACTER_NAMES)
+        for extra in meta.get("excluded_names") or []:
+            excluded_names.add(str(extra).strip().lower())
+        if extra_excluded_names:
+            excluded_names |= {n.strip().lower() for n in extra_excluded_names if n.strip()}
+
+        ep_id = slug.replace("-", "_")
+        aligned_path = ROOT / "media-track" / "episodes" / ep_id / "work" / "aligned_lines.json"
+        ep_sents: set[str] = set()
+        ep_4grams: set[tuple[str, ...]] = set()
+        if aligned_path.exists():
+            aligned = json.loads(aligned_path.read_text(encoding="utf-8"))
+            for ln in aligned.get("lines") or []:
+                for fld in ("adjudicated_verbatim", "standard_written", "srt_text", "asr_text"):
+                    words = _norm_words(ln.get(fld, ""))
+                    if words:
+                        ep_sents.add(" ".join(words))
+                        ep_4grams |= _ngrams(words, 4)
+
+        for label, sent in study_sentences:
+            words = _norm_words(sent)
+            joined = " ".join(words)
+            if ep_sents and joined in ep_sents:
+                exact_hits += 1
+                errors.append(f"COPYRIGHT exact overlap in {label}: {sent!r}")
+            if ep_4grams:
+                ov = _ngrams(words, 4) & ep_4grams
+                if ov:
+                    ngram_hits += 1
+                    sample = " ".join(sorted(ov)[0])
+                    errors.append(f"COPYRIGHT 4-gram overlap ({sample!r}) in {label}: {sent!r}")
+            name_ov = set(words) & excluded_names
+            if name_ov:
+                char_hits += 1
+                errors.append(f"COPYRIGHT character name {sorted(name_ov)} in {label}: {sent!r}")
+
+    if errors:
+        preview = "\n".join(f"  - {e}" for e in errors[:25])
+        more = f"\n  ... (+{len(errors) - 25} more)" if len(errors) > 25 else ""
+        raise SystemExit(
+            f"Verification FAILED for {slug} ({len(errors)} issue(s)):\n{preview}{more}"
+        )
+
+    return {
+        "sentences": len(study_sentences),
+        "exact_overlap": exact_hits,
+        "fourgram_overlap": ngram_hits,
+        "character_names": char_hits,
+        "vocab": len(vocab),
+        "grammar": len(grammar),
+        "cultural": len(cultural),
+        "ear": len(ear),
+        "situational": len(sit),
+    }
+
+
 def main() -> None:
-    slug = sys.argv[1] if len(sys.argv) > 1 else "aikuiset-s01e01"
+    parser = argparse.ArgumentParser(description="Build & verify copyright-safe Finnish Media Immersion study notes.")
+    parser.add_argument("slug", nargs="?", default="aikuiset-s01e01", help="Episode slug (e.g. aikuiset-s01e05)")
+    parser.add_argument(
+        "--verify-only",
+        action="store_true",
+        help="Validate schema and copyright safety (0 exact/4-gram/character-name overlap) without synthesizing audio.",
+    )
+    parser.add_argument(
+        "--skip-copyright-check",
+        action="store_true",
+        help="Skip episode overlap verification (for legacy rebuilds only).",
+    )
+    parser.add_argument(
+        "--catalog-only",
+        action="store_true",
+        help="Only rebuild media-notes/catalog.js from existing media-notes/*/data.js files.",
+    )
+    parser.add_argument(
+        "--extra-names",
+        default="",
+        help="Comma-separated extra character names to forbid in public study sentences.",
+    )
+    args = parser.parse_args()
+
+    if args.catalog_only:
+        catalog_js = rebuild_catalog()
+        print(f"Rebuilt {catalog_js}", flush=True)
+        return
+
+    slug = args.slug
     mod_name = f"media_{slug.replace('-', '_')}_data"
     mod = importlib.import_module(mod_name)
+
+    extra_names = {n.strip().lower() for n in args.extra_names.split(",") if n.strip()}
+    stats = verify_media_notes_module(
+        mod,
+        slug,
+        check_copyright=not args.skip_copyright_check,
+        extra_excluded_names=extra_names,
+    )
+    jobs, payload = build_audio_and_payload(mod)
+    print(
+        f"Verified {slug}: {stats['sentences']} sentences, exact={stats['exact_overlap']}, "
+        f"4gram={stats['fourgram_overlap']}, chars={stats['character_names']}, "
+        f"audio_jobs={len(jobs)} ({stats['vocab']} vocab, {stats['grammar']} grammar, "
+        f"{stats['cultural']} cultural, {stats['ear']} ear + {stats['situational']} sit)",
+        flush=True,
+    )
+    if args.verify_only:
+        return
 
     out_dir = ROOT / "media-notes" / slug
     audio_dir = out_dir / "audio"
     out_dir.mkdir(parents=True, exist_ok=True)
 
     t0 = time.time()
-    jobs, payload = build_audio_and_payload(mod)
     generated, reused = asyncio.run(synthesize_all(jobs, audio_dir))
 
     data_js = out_dir / "data.js"

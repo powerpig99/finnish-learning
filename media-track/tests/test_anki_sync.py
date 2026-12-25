@@ -83,3 +83,59 @@ def test_ensure_raw_video_link_creates_symlink_for_resumed_runs(tmp_path: Path):
     linked = ep_dir / "raw" / src_mp4.name
     assert linked.is_symlink()
     assert linked.resolve() == src_mp4.resolve()
+
+
+def test_ledger_wal_and_curation_records_learning_lemmas(tmp_path: Path, monkeypatch):
+    import yaml
+
+    from fi_media.db import LedgerDB
+    from fi_media.stage4_guide import run_curation
+
+    cfg = PipelineConfig()
+    monkeypatch.setattr(PipelineConfig, "episodes_dir", property(lambda self: tmp_path / "episodes"))
+    monkeypatch.setattr(PipelineConfig, "data_dir", property(lambda self: tmp_path / "data"))
+
+    ep_dir = tmp_path / "episodes" / "aikuiset_test"
+    (ep_dir / "work").mkdir(parents=True)
+    (ep_dir / "curation").mkdir(parents=True)
+
+    card = ApprovedCard(
+        card_id="aikuiset_test_c01_0001",
+        line_id="aikuiset_test_0001",
+        chunk_idx=1,
+        start=1.0,
+        end=3.5,
+        sentence_verbatim="Mä haluun skoolata sille.",
+        sentence_standard="Minä haluan skoolata sille.",
+        target_lemma="skoolata",
+        target_pos="VERB",
+        sentence_verbatim_html="Mä haluun <b>skoolata</b> sille.",
+        sentence_translation="I want to toast to that.",
+        target_display="skoolata (v. + ALL)",
+        gloss="to toast",
+        phonetic_note="",
+        source_meta="aikuiset_test · 00:01",
+        approved=False,
+    )
+    (ep_dir / "work" / "enriched_episode.json").write_text(
+        ApprovedCardsDocument(episode_id="aikuiset_test", chunk_idx=0, cards=[card]).model_dump_json(),
+        encoding="utf-8",
+    )
+    (ep_dir / "curation" / "review_queue_episode.yaml").write_text(
+        yaml.safe_dump(
+            {
+                "episode_id": "aikuiset_test",
+                "chunk_idx": 0,
+                "cards": [{"card_id": card.card_id, "decision": "approve"}],
+            }
+        ),
+        encoding="utf-8",
+    )
+
+    run_curation("aikuiset_test", 0, cfg, from_yaml=True)
+    db = LedgerDB(cfg.db_path)
+    with db.connect() as conn:
+        mode = conn.execute("PRAGMA journal_mode;").fetchone()[0]
+    assert str(mode).lower() == "wal"
+    assert ("skoolata", "VERB") in db.get_known_set(include_learning=True)
+    assert ("skoolata", "VERB") not in db.get_known_set(include_learning=False)

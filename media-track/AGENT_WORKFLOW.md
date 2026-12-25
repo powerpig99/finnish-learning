@@ -22,7 +22,7 @@ One resumable loop processes any Finnish TV episode or feature film end-to-end w
 
 3. **Optional — Public Copyright-Safe `Media Immersion Notes`:**
    - Author a curated highlight set (~45–65 original Finnish expressions, zero copyrighted transcripts/audio) in `scripts/media_<slug>_data.py`.
-   - Run `uv run --directory media-track python ../scripts/build_media_notes.py <slug>` — synthesizes `fi-FI-NooraNeural` MP3s (`max_retries=0`, dual-voice ready via `VOICES` when `HarriNeural` stabilizes; reuses `media-track/.venv`), writes `media-notes/<slug>/{data.js,index.html}` against shared `media-notes/assets/`, and auto-updates `media-notes/catalog.js`.
+   - Verify schema & copyright safety (0 exact/4-gram/character-name overlaps against `aligned_lines.json`) with `uv run --directory media-track python ../scripts/build_media_notes.py <slug> --verify-only`, then run `uv run --directory media-track python ../scripts/build_media_notes.py <slug>` — verifies automatically, synthesizes `fi-FI-NooraNeural` MP3s (`max_retries=0`, dual-voice ready via `VOICES` when `HarriNeural` stabilizes; reuses `media-track/.venv`), writes `media-notes/<slug>/{data.js,index.html}` against shared `media-notes/assets/`, and auto-updates `media-notes/catalog.js`.
 
 4. **Preview Locally (One HTTP Origin — Avoids Safari `file://` Restrictions):**
    ```bash

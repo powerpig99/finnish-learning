@@ -608,6 +608,13 @@ def run_curation(
                 card.approved = True
                 approved.append(card)
                 db.log_card(card.card_id, episode_id, card.chunk_idx, card.target_lemma, card.target_pos, "approved")
+                db.upsert_lemma(
+                    card.target_lemma,
+                    card.target_pos,
+                    status="learning",
+                    source="curated_approved",
+                    first_seen_ep=episode_id,
+                )
             elif dec in ("known", "k"):
                 db.upsert_lemma(
                     card.target_lemma, card.target_pos, status="known", source="manual_curate", first_seen_ep=episode_id
@@ -620,6 +627,13 @@ def run_curation(
             card.approved = True
             approved.append(card)
             db.log_card(card.card_id, episode_id, card.chunk_idx, card.target_lemma, card.target_pos, "approved")
+            db.upsert_lemma(
+                card.target_lemma,
+                card.target_pos,
+                status="learning",
+                source="curated_approved",
+                first_seen_ep=episode_id,
+            )
     else:
         total = len(enriched_doc.cards)
         label = f"{episode_id} · Full Episode" if chunk_idx == 0 else f"{episode_id} · Chunk {chunk_idx:02d}"
@@ -657,6 +671,13 @@ def run_curation(
                 card.approved = True
                 approved.append(card)
                 db.log_card(card.card_id, episode_id, card.chunk_idx, card.target_lemma, card.target_pos, "approved")
+                db.upsert_lemma(
+                    card.target_lemma,
+                    card.target_pos,
+                    status="learning",
+                    source="curated_approved",
+                    first_seen_ep=episode_id,
+                )
             elif choice == "k":
                 db.upsert_lemma(
                     card.target_lemma, card.target_pos, status="known", source="manual_curate", first_seen_ep=episode_id
