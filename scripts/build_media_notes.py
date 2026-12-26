@@ -543,6 +543,13 @@ def verify_media_notes_module(
         for fld in ("term", "pos", "register", "meaning", "usage", "english", "ipa_cue"):
             if not str(it.get(fld) or "").strip():
                 errors.append(f"VOCAB_ITEMS {it.get('id')}: empty field {fld!r}")
+        if "has_reduction" in it:
+            actual_diff = (it.get("spoken") or "").strip() != (it.get("standard") or "").strip()
+            if bool(it["has_reduction"]) != actual_diff:
+                errors.append(
+                    f"VOCAB_ITEMS {it.get('id')}: has_reduction={it['has_reduction']!r} "
+                    f"mismatches spoken!=standard ({actual_diff})"
+                )
     for grp in grammar:
         for ex in grp.get("examples") or []:
             _check_item(ex, "GRAMMAR_PATTERNS", ("spoken", "standard"))
@@ -567,6 +574,30 @@ def verify_media_notes_module(
         for fld in ("prompt", "hint", "english"):
             if not str(it.get(fld) or "").strip():
                 errors.append(f"SITUATIONAL_DRILLS {it.get('id')}: empty field {fld!r}")
+
+    def _iter_all_strings(obj, path: str = ""):
+        if isinstance(obj, str):
+            yield path, obj
+        elif isinstance(obj, dict):
+            for k, v in obj.items():
+                if k in ("excluded_names", "storage_key", "slug"):
+                    continue
+                yield from _iter_all_strings(v, f"{path}.{k}" if path else str(k))
+        elif isinstance(obj, list):
+            for idx, v in enumerate(obj):
+                yield from _iter_all_strings(v, f"{path}[{idx}]")
+
+    all_fields: list[tuple[str, str]] = []
+    for sec_name, sec_val in (
+        ("META", meta),
+        ("ACTS", acts),
+        ("VOCAB_ITEMS", vocab),
+        ("GRAMMAR_PATTERNS", grammar),
+        ("CULTURAL_NOTES", cultural),
+        ("EAR_DRILLS", ear),
+        ("SITUATIONAL_DRILLS", sit),
+    ):
+        all_fields.extend(_iter_all_strings(sec_val, sec_name))
 
     exact_hits = 0
     ngram_hits = 0
@@ -598,16 +629,19 @@ def verify_media_notes_module(
             if ep_sents and joined in ep_sents:
                 exact_hits += 1
                 errors.append(f"COPYRIGHT exact overlap in {label}: {sent!r}")
+
+        for label, val in all_fields:
+            words = _norm_words(val)
             if ep_4grams:
                 ov = _ngrams(words, 4) & ep_4grams
                 if ov:
                     ngram_hits += 1
                     sample = " ".join(sorted(ov)[0])
-                    errors.append(f"COPYRIGHT 4-gram overlap ({sample!r}) in {label}: {sent!r}")
+                    errors.append(f"COPYRIGHT 4-gram overlap ({sample!r}) in {label}: {val!r}")
             name_ov = set(words) & excluded_names
             if name_ov:
                 char_hits += 1
-                errors.append(f"COPYRIGHT character name {sorted(name_ov)} in {label}: {sent!r}")
+                errors.append(f"COPYRIGHT character name {sorted(name_ov)} in {label}: {val!r}")
 
     if errors:
         preview = "\n".join(f"  - {e}" for e in errors[:25])
@@ -617,6 +651,7 @@ def verify_media_notes_module(
         )
 
     return {
+        "fields": len(all_fields),
         "sentences": len(study_sentences),
         "exact_overlap": exact_hits,
         "fourgram_overlap": ngram_hits,
@@ -672,8 +707,8 @@ def main() -> None:
     )
     jobs, payload = build_audio_and_payload(mod)
     print(
-        f"Verified {slug}: {stats['sentences']} sentences, exact={stats['exact_overlap']}, "
-        f"4gram={stats['fourgram_overlap']}, chars={stats['character_names']}, "
+        f"Verified {slug}: {stats['fields']} fields ({stats['sentences']} sentences), "
+        f"exact={stats['exact_overlap']}, 4gram={stats['fourgram_overlap']}, chars={stats['character_names']}, "
         f"audio_jobs={len(jobs)} ({stats['vocab']} vocab, {stats['grammar']} grammar, "
         f"{stats['cultural']} cultural, {stats['ear']} ear + {stats['situational']} sit)",
         flush=True,

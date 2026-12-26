@@ -83,3 +83,10 @@ def test_finnish_freq_index_live_wordfreq_and_voikko():
         assert voikko.lemmatize_token("kuulla", "VERB") == ("kuulla", "VERB")
         assert voikko.lemmatize_token("solariumia", "NOUN") == ("solarium", "NOUN")
         assert voikko.lemmatize_token("herätä", "VERB", preferred_lemma="herätä") == ("herätä", "VERB")
+        # OOV compounds break same-stem Voikko ties via component Zipf & surface identity
+        assert voikko.lemmatize_token("unelmakartta", "NOUN") == ("unelmakartta", "NOUN")
+        # Present-active/passive participles in participial VERB clauses resolve to verb infinitive (while ADJ stays ADJ)
+        assert voikko.lemmatize_token("saavuttavansa", "VERB") == ("saavuttaa", "VERB")
+        assert voikko.lemmatize_token("tulevansa", "VERB") == ("tulla", "VERB")
+        assert voikko.lemmatize_token("näkeväni", "VERB") == ("nähdä", "VERB")
+        assert voikko.lemmatize_token("saavuttava", "ADJ") == ("saavuttava", "ADJ")

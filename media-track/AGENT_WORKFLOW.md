@@ -22,10 +22,13 @@ One resumable loop processes any Finnish TV episode or feature film end-to-end w
 
 3. **Optional — Public Copyright-Safe `Media Immersion Notes`:**
    - Author a curated highlight set (~45–65 original Finnish expressions, zero copyrighted transcripts/audio) in `scripts/media_<slug>_data.py`.
-   - Verify schema & copyright safety (0 exact/4-gram/character-name overlaps against `aligned_lines.json`) with `uv run --directory media-track python ../scripts/build_media_notes.py <slug> --verify-only`, then run `uv run --directory media-track python ../scripts/build_media_notes.py <slug>` — verifies automatically, synthesizes `fi-FI-NooraNeural` MP3s (`max_retries=0`, dual-voice ready via `VOICES` when `HarriNeural` stabilizes; reuses `media-track/.venv`), writes `media-notes/<slug>/{data.js,index.html}` against shared `media-notes/assets/`, and auto-updates `media-notes/catalog.js`.
+   - Verify schema, `has_reduction` parity, & full-field copyright safety (0 exact/4-gram/character-name overlaps across study sentences and all prose/metadata fields against `aligned_lines.json`) with `uv run --directory media-track python ../scripts/build_media_notes.py <slug> --verify-only`, then run `uv run --directory media-track python ../scripts/build_media_notes.py <slug>` — verifies automatically, synthesizes `fi-FI-NooraNeural` MP3s (`max_retries=0`, dual-voice ready via `VOICES` when `HarriNeural` stabilizes; reuses `media-track/.venv`), writes `media-notes/<slug>/{data.js,index.html}` against shared `media-notes/assets/`, and auto-updates `media-notes/catalog.js`.
 
 4. **Preview Locally (One HTTP Origin — Avoids Safari `file://` Restrictions):**
    ```bash
    cd media-track && uv run fi-pipe serve -e <ep> --open
    ```
    Serves the full repo on `http://127.0.0.1:8767` (Hub, Public Notes, and all local Episode Workbooks).
+
+5. **Multi-Episode / Batch Invariants:**
+   - Keep batch/swarm workers on `workspace:"inherit"` (gitignored `episodes/`, `.venv`, and `known_lemmas.sqlite` live in the shared working copy), serialize all Stage 1 MLX Whisper and Stage 5 / `build_media_notes.py` Edge TTS runs through one ops worker (never two Whisper or two Edge TTS jobs concurrently), always glob-resolve and double-quote `"$VID"` for spaces/NFD/fullwidth filenames, and run Stage 3 → Stage 4 → `curate --from-yaml` strictly sequentially across episodes (`e01 → e02 → …`) for monotonic SQLite lemma deduplication.

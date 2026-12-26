@@ -191,16 +191,29 @@ class VoikkoAnalyzer:
         up_pos = ud_pos.upper()
         preferred_classes = UD_TO_VOIKKO_CLASSES.get(up_pos, set())
         norm_pref = clean_finnish_lemma(preferred_lemma or "")
+        norm_surface = clean_finnish_lemma(clean_surface)
 
         def _stem_count(ana: dict[str, str]) -> int:
             wb = ana.get("WORDBASES", "")
             stems = re.findall(r"\+[A-Za-zÄÖÅäöå-]+\([A-Za-zÄÖÅäöå][^)]*\)", wb)
             return max(1, len(stems))
 
-        def _rank_analysis(ana: dict[str, str]) -> tuple[int, int, float]:
+        def _component_zipf(ana: dict[str, str]) -> float:
+            wb = ana.get("WORDBASES", "")
+            parts = [
+                clean_finnish_lemma(paren_lem or raw_seg)
+                for raw_seg, paren_lem in re.findall(r"\+([a-zäöå-]+)(?:\(([a-zäöå-]+)\))?", wb)
+            ]
+            parts = [p for p in parts if len(p) >= 2]
+            if len(parts) >= 2:
+                return sum(_fi_zipf(p) for p in parts) / len(parts)
+            return 0.0
+
+        def _rank_analysis(ana: dict[str, str]) -> tuple[int, int, float, float, int]:
             cand_bf = clean_finnish_lemma(ana.get("BASEFORM", ""))
             pref_miss = 0 if (norm_pref and cand_bf == norm_pref) else 1
-            return (_stem_count(ana), pref_miss, -_fi_zipf(cand_bf))
+            surf_miss = 0 if (norm_surface and cand_bf == norm_surface) else 1
+            return (_stem_count(ana), pref_miss, -_fi_zipf(cand_bf), -_component_zipf(ana), surf_miss)
 
         preferred_matches = [a for a in analyses if a.get("CLASS") in preferred_classes]
         chosen = min(preferred_matches, key=_rank_analysis) if preferred_matches else None
@@ -219,11 +232,11 @@ class VoikkoAnalyzer:
             ]
             if simplex_na:
                 chosen = min(simplex_na, key=_rank_analysis)
-        # Finnish -nut/-nyt/-lut/-lyt participles (e.g. "luullut", "mennyt", "ajatellut") are
-        # returned by Voikko as CLASS="laatusana" with past_passive BEFORE past_active.
-        # When spaCy tags the token as VERB/AUX, prefer past_active before past_passive.
+        # Finnish participles (-nut/-nyt past, -va/-vä present in participial clauses like
+        # "toivoo saavuttavansa") are returned by Voikko as CLASS="laatusana" with passive
+        # BEFORE active. When spaCy tags the token as VERB/AUX, prefer active over passive.
         if chosen is None and up_pos in {"VERB", "AUX"}:
-            for p_type in ("past_active", "past_passive"):
+            for p_type in ("past_active", "past_passive", "present_active", "present_passive"):
                 for a in analyses:
                     if a.get("CLASS") == "laatusana" and a.get("PARTICIPLE") == p_type:
                         chosen = a
@@ -245,7 +258,11 @@ class VoikkoAnalyzer:
         bf = clean_finnish_lemma(chosen.get("BASEFORM", ""))
         v_cls = chosen.get("CLASS", "")
         participle_kind = chosen.get("PARTICIPLE", "")
-        if up_pos in {"VERB", "AUX"} and v_cls == "laatusana" and participle_kind in {"past_active", "past_passive"}:
+        if (
+            up_pos in {"VERB", "AUX"}
+            and v_cls == "laatusana"
+            and participle_kind in {"past_active", "past_passive", "present_active", "present_passive"}
+        ):
             resolved_verb: str | None = None
             if participle_kind == "past_active":
                 resolved_verb = self._participle_to_verb_infinitive(bf) or self._verb_infinitive_from_wordbases(
