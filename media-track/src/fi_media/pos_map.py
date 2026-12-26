@@ -174,11 +174,29 @@ class VoikkoAnalyzer:
                     return (bf or None), "PROPN"
         up_pos = ud_pos.upper()
         preferred_classes = UD_TO_VOIKKO_CLASSES.get(up_pos, set())
-        chosen = None
-        for a in analyses:
-            if a.get("CLASS") in preferred_classes:
-                chosen = a
-                break
+
+        def _stem_count(ana: dict[str, str]) -> int:
+            wb = ana.get("WORDBASES", "")
+            stems = re.findall(r"\+[A-Za-zÄÖÅäöå-]+\([A-Za-zÄÖÅäöå][^)]*\)", wb)
+            return max(1, len(stems))
+
+        preferred_matches = [a for a in analyses if a.get("CLASS") in preferred_classes]
+        chosen = min(preferred_matches, key=_stem_count) if preferred_matches else None
+        # Voikko sometimes lists spurious multi-stem compounds before simplex stems (e.g.
+        # "kahvilasi" -> kahvi+lasi before kahvila, "ruandalaista" -> ruanda+laki before ruandalainen).
+        if (
+            chosen is not None
+            and chosen.get("CLASS") in {"nimisana", "laatusana", "nimisana_laatusana"}
+            and _stem_count(chosen) >= 2
+        ):
+            simplex_na = [
+                a
+                for a in analyses
+                if a.get("CLASS") in {"nimisana", "laatusana", "nimisana_laatusana"}
+                and _stem_count(a) == 1
+            ]
+            if simplex_na:
+                chosen = simplex_na[0]
         # Finnish -nut/-nyt/-lut/-lyt participles (e.g. "luullut", "mennyt", "ajatellut") are
         # returned by Voikko as CLASS="laatusana" with past_passive BEFORE past_active.
         # When spaCy tags the token as VERB/AUX, prefer past_active before past_passive.
@@ -191,11 +209,14 @@ class VoikkoAnalyzer:
                 if chosen is not None:
                     break
         if chosen is None:
-            # Prefer non-proper-noun lexical analysis when spaCy tagged a content word
-            for a in analyses:
-                if a.get("CLASS") in {"teonsana", "nimisana", "laatusana", "seikkasana", "nimisana_laatusana"}:
-                    chosen = a
-                    break
+            # Prefer non-proper-noun lexical analysis (fewest stems first) when spaCy tagged a content word
+            lexical_matches = [
+                a
+                for a in analyses
+                if a.get("CLASS") in {"teonsana", "nimisana", "laatusana", "seikkasana", "nimisana_laatusana"}
+            ]
+            if lexical_matches:
+                chosen = min(lexical_matches, key=_stem_count)
         if chosen is None:
             chosen = analyses[0]
 

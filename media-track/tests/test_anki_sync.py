@@ -139,3 +139,17 @@ def test_ledger_wal_and_curation_records_learning_lemmas(tmp_path: Path, monkeyp
     assert str(mode).lower() == "wal"
     assert ("skoolata", "VERB") in db.get_known_set(include_learning=True)
     assert ("skoolata", "VERB") not in db.get_known_set(include_learning=False)
+
+    # Re-curating the same episode with decision: skip must clean up the un-synced curated_approved lemma
+    (ep_dir / "curation" / "review_queue_episode.yaml").write_text(
+        yaml.safe_dump(
+            {
+                "episode_id": "aikuiset_test",
+                "chunk_idx": 0,
+                "cards": [{"card_id": card.card_id, "decision": "skip"}],
+            }
+        ),
+        encoding="utf-8",
+    )
+    run_curation("aikuiset_test", 0, cfg, from_yaml=True)
+    assert ("skoolata", "VERB") not in db.get_known_set(include_learning=True)

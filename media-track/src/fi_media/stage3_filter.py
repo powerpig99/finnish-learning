@@ -215,11 +215,11 @@ def score_and_select_candidates(
         has_reduction = line.diff_type in ("spoken_reduction", "idiom_swap") or bool(line.reduction_notes)
         mwe = mwe_by_line.get(line.line_id)
 
-        # Case A: Extracted unknown Finnish MWE / idiom / spoken discourse chunk
+        # Case A: Extracted unknown Finnish MWE / idiom / spoken discourse chunk (must be 2+ words)
         if mwe is not None:
-            canon_mwe = mwe.canonical_mwe.strip().lower()
+            canon_mwe = " ".join(mwe.canonical_mwe.strip().lower().split())
             mwe_key = (canon_mwe, "MWE")
-            if mwe_key not in known_keys and canon_mwe not in known_lemmas_any_pos:
+            if len(canon_mwe.split()) >= 2 and mwe_key not in known_keys and canon_mwe not in known_lemmas_any_pos:
                 mwe_parts = set(re.findall(r"[a-zäöå]+", f"{canon_mwe} {mwe.expression.lower()}"))
                 mwe_covered_lemmas = set(mwe_parts)
                 for tok in tokens:

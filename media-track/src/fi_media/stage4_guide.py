@@ -686,6 +686,9 @@ def run_curation(
             else:
                 db.log_card(card.card_id, episode_id, card.chunk_idx, card.target_lemma, card.target_pos, "rejected")
 
+    approved_keys = {(c.target_lemma.strip().lower(), c.target_pos.strip().upper()) for c in approved}
+    db.cleanup_rejected_curated_lemmas(episode_id, approved_keys)
+
     out_doc = ApprovedCardsDocument(episode_id=episode_id, chunk_idx=chunk_idx, cards=approved)
     out_path = ep_dir / "curation" / f"approved_cards_{suf}.json"
     out_path.write_text(out_doc.model_dump_json(indent=2), encoding="utf-8")

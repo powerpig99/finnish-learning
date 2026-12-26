@@ -252,3 +252,29 @@ def test_uninflected_english_code_switch_skipped_in_stage3():
         "ep", lines, line_tokens, known, {k[0] for k in known}, freq, cfg, mode="strict_i_plus_1"
     )
     assert [c.target_lemma for c in doc.candidates] == ["deittailla"]
+
+
+def test_single_word_mwe_rejected_to_prevent_cross_episode_duplicates(tmp_path: Path):
+    tsv = tmp_path / "fi_freq.tsv"
+    tsv.write_text("lemma\tzipf\nläppä\t4.10\n", encoding="utf-8")
+    freq = FinnishFrequencyIndex(tsv, use_wordfreq=False)
+    cfg = PipelineConfig()
+    line = AlignedLine(
+        line_id="ep_mwe1",
+        seg_id="s1",
+        chunk_idx=1,
+        start=1.0,
+        end=3.5,
+        asr_text="Läpällä, siis se on läppä.",
+        srt_text="Läpällä, siis se on läppä.",
+        diff_type="clean_match",
+        adjudicated_verbatim="Läpällä, siis se on läppä.",
+        standard_written="Läpällä, siis se on läppä.",
+    )
+    line_tokens = {"ep_mwe1": [TokenLemma("Läpällä", "läppä", "NOUN"), TokenLemma("läppä", "läppä", "NOUN")]}
+    known = {("läppä", "NOUN")}
+    mwes = [ExtractedMwe(line_id="ep_mwe1", expression="läpällä", canonical_mwe="läpällä", is_spoken_chunk=True)]
+    doc = score_and_select_candidates(
+        "ep", [line], line_tokens, known, {"läppä"}, freq, cfg, mwe_items=mwes, mode="strict_i_plus_1"
+    )
+    assert doc.candidates == []

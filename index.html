@@ -195,6 +195,40 @@
       gap: 10px;
     }
 
+    .season-filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 0 0 18px;
+    }
+
+    .filter-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 13px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink-muted);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.14s ease;
+    }
+
+    .filter-pill:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .filter-pill.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
     .session-card {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -425,10 +459,11 @@
         <span class="badge badge-soft" id="mediaNotesCountBadge">Loading…</span>
       </h2>
 
+      <div id="seasonFilterBar" class="season-filter-bar" role="tablist" aria-label="Filter guides by season"></div>
       <div id="mediaNotesList"></div>
 
       <div class="upcoming-card">
-        <strong>Upcoming Episodes &amp; Finnish Films:</strong> Each new full-episode or feature-film immersion guide (<code>Aikuiset S01E02–E10</code> and beyond) appears automatically above when built via <code>scripts/build_media_notes.py &lt;slug&gt;</code> — one unified workbook per title with Act navigation inside. Private full-media Episode Workbooks and live <code>Finnish::MediaImmersion</code> Anki decks stay local in <code>media-track/</code>.
+        <strong>Upcoming Seasons &amp; Finnish Films:</strong> Each new full-episode or feature-film immersion guide (<code>Aikuiset S02–S03</code> and beyond) appears automatically above when built via <code>uv run --directory media-track python ../scripts/build_media_notes.py &lt;slug&gt;</code> — one unified workbook per title with Act navigation inside. Private full-media Episode Workbooks and live <code>Finnish::MediaImmersion</code> Anki decks stay local in <code>media-track/</code>.
       </div>
     </section>
 
@@ -474,57 +509,114 @@
 
       const mediaBadge = document.getElementById("mediaNotesCountBadge");
       const mediaList = document.getElementById("mediaNotesList");
-      if (mediaBadge) {
-        mediaBadge.textContent = CATALOG.length + (CATALOG.length === 1 ? " Guide Live" : " Guides Live");
-      }
-      if (mediaList) {
-        if (!CATALOG.length) {
-          mediaList.innerHTML = '<div class="upcoming-card">No public guides built yet — run <code>uv run --with edge-tts python3 scripts/build_media_notes.py aikuiset-s01e01</code>.</div>';
-        } else {
-          mediaList.innerHTML = CATALOG.map(function (item) {
-            const saved = readJSON(item.storage_key);
-            const ch = saved && Array.isArray(saved.completedChapters) ? saved.completedChapters.length : 0;
-            const mastered = saved && Array.isArray(saved.masteredCards) ? saved.masteredCards.length : 0;
-            const totalCh = item.total_chapters || 4;
-            const pct = Math.min(100, Math.round((ch / totalCh) * 100));
-            let statusLabel = "Ready to Start";
-            if (ch >= totalCh) statusLabel = "✓ Completed";
-            else if (ch > 0 || mastered > 0) statusLabel = "In Progress (" + pct + "%)";
-            const actsText = item.acts_count ? " (Acts 1–" + item.acts_count + ")" : "";
-            return (
-              '<article class="session-card">' +
-                '<div class="session-meta">' +
-                  '<span class="badge badge-accent">' + esc(item.badge) + '</span>' +
-                  '<span class="badge badge-sage">' + esc(statusLabel) + '</span>' +
-                '</div>' +
-                '<h3 class="session-title">' + esc(item.card_title) + '</h3>' +
-                '<p class="session-desc">' + esc(item.card_summary) + '</p>' +
-                '<div class="stats-row">' +
-                  '<span><strong>' + totalCh + '</strong> Guided Chapters' + esc(actsText) + '</span>' +
-                  '<span><strong>' + item.vocab_count + '</strong> Core Expressions</span>' +
-                  '<span><strong>' + item.cultural_count + '</strong> Slang &amp; Cultural Notes</span>' +
-                  '<span><strong>' + item.audio_clip_count + '</strong> Native FI Audio Clips (Noora &amp; Harri)</span>' +
-                '</div>' +
-                '<div class="progress-box">' +
-                  '<div class="progress-top">' +
-                    '<span>Your Local Browser Progress</span>' +
-                    '<span>' + ch + ' / ' + totalCh + ' chapters · ' + mastered + ' / ' + item.vocab_count + ' expressions mastered</span>' +
-                  '</div>' +
-                  '<div class="progress-track">' +
-                    '<div class="progress-fill" style="width: ' + pct + '%;"></div>' +
-                  '</div>' +
-                '</div>' +
-                '<div class="cta-row">' +
-                  '<a class="btn btn-primary" href="' + esc(item.href) + '">Open ' + esc(item.short_title) + ' Immersion Notes →</a>' +
-                '</div>' +
-                '<div class="sub-links">' +
-                  '<span style="color: var(--ink-faint);">Copyright-safe public study notes with original practice sentences &amp; neural audio · Private local Workbooks &amp; Anki decks stay local in <code>media-track/</code>.</span>' +
-                '</div>' +
-              '</article>'
-            );
-          }).join("");
+      const filterBar = document.getElementById("seasonFilterBar");
+
+      function seasonGroupOf(item) {
+        const slug = String(item.slug || "");
+        const m = slug.match(/^([a-z0-9-]+?)-s(\d+)e\d+$/i);
+        if (m) {
+          const title = m[1].replace(/(^|-)([a-z])/g, function (_, d, c) { return (d ? " " : "") + c.toUpperCase(); });
+          return { key: m[1].toLowerCase() + "-s" + m[2], label: title + " · S" + m[2] };
         }
+        return { key: "other", label: "Films & Specials" };
       }
+
+      const seasonGroups = [];
+      const groupCounts = {};
+      CATALOG.forEach(function (item) {
+        const g = seasonGroupOf(item);
+        if (!groupCounts[g.key]) {
+          groupCounts[g.key] = 0;
+          seasonGroups.push(g);
+        }
+        groupCounts[g.key] += 1;
+      });
+
+      let activeGroup = "all";
+
+      function renderCards() {
+        const items = activeGroup === "all"
+          ? CATALOG
+          : CATALOG.filter(function (item) { return seasonGroupOf(item).key === activeGroup; });
+
+        if (mediaBadge) {
+          mediaBadge.textContent = items.length + (items.length === 1 ? " Guide Live" : " Guides Live");
+        }
+        if (!mediaList) return;
+        if (!items.length) {
+          mediaList.innerHTML = '<div class="upcoming-card">No public guides built yet — run <code>uv run --directory media-track python ../scripts/build_media_notes.py aikuiset-s01e01</code>.</div>';
+          return;
+        }
+        mediaList.innerHTML = items.map(function (item) {
+          const saved = readJSON(item.storage_key);
+          const ch = saved && Array.isArray(saved.completedChapters) ? saved.completedChapters.length : 0;
+          const mastered = saved && Array.isArray(saved.masteredCards) ? saved.masteredCards.length : 0;
+          const totalCh = item.total_chapters || 4;
+          const pct = Math.min(100, Math.round((ch / totalCh) * 100));
+          let statusLabel = "Ready to Start";
+          if (ch >= totalCh) statusLabel = "✓ Completed";
+          else if (ch > 0 || mastered > 0) statusLabel = "In Progress (" + pct + "%)";
+          const actsText = item.acts_count ? " (Acts 1–" + item.acts_count + ")" : "";
+          return (
+            '<article class="session-card">' +
+              '<div class="session-meta">' +
+                '<span class="badge badge-accent">' + esc(item.badge) + '</span>' +
+                '<span class="badge badge-sage">' + esc(statusLabel) + '</span>' +
+              '</div>' +
+              '<h3 class="session-title">' + esc(item.card_title) + '</h3>' +
+              '<p class="session-desc">' + esc(item.card_summary) + '</p>' +
+              '<div class="stats-row">' +
+                '<span><strong>' + totalCh + '</strong> Guided Chapters' + esc(actsText) + '</span>' +
+                '<span><strong>' + item.vocab_count + '</strong> Core Expressions</span>' +
+                '<span><strong>' + item.cultural_count + '</strong> Slang &amp; Cultural Notes</span>' +
+                '<span><strong>' + item.audio_clip_count + '</strong> Native FI Neural Audio Clips</span>' +
+              '</div>' +
+              '<div class="progress-box">' +
+                '<div class="progress-top">' +
+                  '<span>Your Local Browser Progress</span>' +
+                  '<span>' + ch + ' / ' + totalCh + ' chapters · ' + mastered + ' / ' + item.vocab_count + ' expressions mastered</span>' +
+                '</div>' +
+                '<div class="progress-track">' +
+                  '<div class="progress-fill" style="width: ' + pct + '%;"></div>' +
+                '</div>' +
+              '</div>' +
+              '<div class="cta-row">' +
+                '<a class="btn btn-primary" href="' + esc(item.href) + '">Open ' + esc(item.short_title) + ' Immersion Notes →</a>' +
+              '</div>' +
+              '<div class="sub-links">' +
+                '<span style="color: var(--ink-faint);">Copyright-safe public study notes with original practice sentences &amp; neural audio · Private local Workbooks &amp; Anki decks stay local in <code>media-track/</code>.</span>' +
+              '</div>' +
+            '</article>'
+          );
+        }).join("");
+      }
+
+      function renderFilterBar() {
+        if (!filterBar) return;
+        if (seasonGroups.length <= 1) {
+          filterBar.style.display = "none";
+          return;
+        }
+        filterBar.style.display = "flex";
+        const pills = [{ key: "all", label: "All (" + CATALOG.length + ")" }].concat(
+          seasonGroups.map(function (g) {
+            return { key: g.key, label: g.label + " (" + groupCounts[g.key] + ")" };
+          })
+        );
+        filterBar.innerHTML = pills.map(function (p) {
+          return '<button type="button" class="filter-pill' + (activeGroup === p.key ? ' active' : '') + '" data-group="' + esc(p.key) + '">' + esc(p.label) + '</button>';
+        }).join("");
+        filterBar.querySelectorAll(".filter-pill").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            activeGroup = btn.getAttribute("data-group") || "all";
+            renderFilterBar();
+            renderCards();
+          });
+        });
+      }
+
+      renderFilterBar();
+      renderCards();
 
       const btnTheme = document.getElementById("btnTheme");
       function applyTheme(theme) {

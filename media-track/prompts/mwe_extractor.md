@@ -13,6 +13,7 @@ You are identifying high-leverage Finnish multi-word expressions (MWEs), idioms,
 
 ## What NOT to Extract
 
+- Single inflected words (e.g., *läpällä*, *vitsillä*) — every `canonical_mwe` must contain at least **2 words**; single words are already handled by Stage 3 lemmatization and cross-episode deduplication.
 - Ordinary transparent phrases whose meaning is literal (*hyvä ihminen*, *mennä kotiin*, *juoda kahvia*, *olla onnellinen*).
 - Bare English phrases (*no hard feelings*, *what?*, *oh my god*).
 - Proper names or one-off show-specific jokes.
