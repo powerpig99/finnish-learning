@@ -5,6 +5,7 @@ from __future__ import annotations
 import csv
 import ctypes
 import ctypes.util
+from functools import lru_cache
 import re
 from dataclasses import dataclass
 from pathlib import Path
@@ -13,8 +14,9 @@ from typing import Any
 
 SKIP_UD_POS = {"PUNCT", "SPACE", "SYM", "NUM", "X", "PROPN"}
 
-COMPOUND_HASH_RE = re.compile(r"[#|]")
+COMPOUND_HASH_RE = re.compile(r"[#|«»\"”“]")
 VALID_FI_TOKEN_RE = re.compile(r"^[a-zäöåéšž-]+$", flags=re.IGNORECASE)
+VALID_FI_LEMMA_RE = re.compile(r"^[a-zäöåéšž0-9-]+$", flags=re.IGNORECASE)
 
 PROPN_VOIKKO_CLASSES = {"etunimi", "sukunimi", "paikannimi", "nimi"}
 
@@ -77,6 +79,19 @@ def clean_finnish_lemma(raw: str) -> str:
     s = COMPOUND_HASH_RE.sub("", s)
     s = s.strip("«»\"'’.,!?;:()[]—–- ")
     return s
+
+
+@lru_cache(maxsize=8192)
+def _fi_zipf(lemma: str) -> float:
+    """Cached Finnish wordfreq Zipf lookup for breaking Voikko same-class/same-stem ties."""
+    if not lemma:
+        return 0.0
+    try:
+        from wordfreq import zipf_frequency
+
+        return float(zipf_frequency(lemma, "fi"))
+    except Exception:
+        return 0.0
 
 
 class VoikkoAnalyzer:
@@ -157,6 +172,7 @@ class VoikkoAnalyzer:
         ud_pos: str,
         *,
         is_mid_sentence_capitalized: bool = False,
+        preferred_lemma: str | None = None,
     ) -> tuple[str | None, str | None]:
         """Return (baseform, refined_ud_pos) matching spaCy's UD POS when Voikko recognizes `surface`."""
         clean_surface = (surface or "").strip("-–—«»\"'’ ")
@@ -174,14 +190,20 @@ class VoikkoAnalyzer:
                     return (bf or None), "PROPN"
         up_pos = ud_pos.upper()
         preferred_classes = UD_TO_VOIKKO_CLASSES.get(up_pos, set())
+        norm_pref = clean_finnish_lemma(preferred_lemma or "")
 
         def _stem_count(ana: dict[str, str]) -> int:
             wb = ana.get("WORDBASES", "")
             stems = re.findall(r"\+[A-Za-zÄÖÅäöå-]+\([A-Za-zÄÖÅäöå][^)]*\)", wb)
             return max(1, len(stems))
 
+        def _rank_analysis(ana: dict[str, str]) -> tuple[int, int, float]:
+            cand_bf = clean_finnish_lemma(ana.get("BASEFORM", ""))
+            pref_miss = 0 if (norm_pref and cand_bf == norm_pref) else 1
+            return (_stem_count(ana), pref_miss, -_fi_zipf(cand_bf))
+
         preferred_matches = [a for a in analyses if a.get("CLASS") in preferred_classes]
-        chosen = min(preferred_matches, key=_stem_count) if preferred_matches else None
+        chosen = min(preferred_matches, key=_rank_analysis) if preferred_matches else None
         # Voikko sometimes lists spurious multi-stem compounds before simplex stems (e.g.
         # "kahvilasi" -> kahvi+lasi before kahvila, "ruandalaista" -> ruanda+laki before ruandalainen).
         if (
@@ -196,7 +218,7 @@ class VoikkoAnalyzer:
                 and _stem_count(a) == 1
             ]
             if simplex_na:
-                chosen = simplex_na[0]
+                chosen = min(simplex_na, key=_rank_analysis)
         # Finnish -nut/-nyt/-lut/-lyt participles (e.g. "luullut", "mennyt", "ajatellut") are
         # returned by Voikko as CLASS="laatusana" with past_passive BEFORE past_active.
         # When spaCy tags the token as VERB/AUX, prefer past_active before past_passive.
@@ -209,14 +231,14 @@ class VoikkoAnalyzer:
                 if chosen is not None:
                     break
         if chosen is None:
-            # Prefer non-proper-noun lexical analysis (fewest stems first) when spaCy tagged a content word
+            # Prefer non-proper-noun lexical analysis (fewest stems, spaCy match, highest Zipf)
             lexical_matches = [
                 a
                 for a in analyses
                 if a.get("CLASS") in {"teonsana", "nimisana", "laatusana", "seikkasana", "nimisana_laatusana"}
             ]
             if lexical_matches:
-                chosen = min(lexical_matches, key=_stem_count)
+                chosen = min(lexical_matches, key=_rank_analysis)
         if chosen is None:
             chosen = analyses[0]
 
@@ -497,7 +519,10 @@ class FinnishLemmatizer:
                     and not tok.text.isupper()
                 )
                 v_lem, v_pos = voikko.lemmatize_token(
-                    tok.text, pos, is_mid_sentence_capitalized=is_mid_cap
+                    tok.text,
+                    pos,
+                    is_mid_sentence_capitalized=is_mid_cap,
+                    preferred_lemma=raw_lemma,
                 )
                 if v_pos in SKIP_UD_POS:
                     continue
@@ -507,7 +532,7 @@ class FinnishLemmatizer:
                         pos = v_pos
             if not raw_lemma or len(raw_lemma) < 2:
                 continue
-            if not any(ch.isalpha() for ch in raw_lemma):
+            if not any(ch.isalpha() for ch in raw_lemma) or not VALID_FI_LEMMA_RE.match(raw_lemma):
                 continue
             out.append(
                 TokenLemma(

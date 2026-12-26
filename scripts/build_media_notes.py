@@ -328,47 +328,87 @@ async def synthesize_all(jobs: list[tuple[str, str, str, str]], audio_dir: Path)
     fallbacks = 0
     done = 0
     t0 = time.time()
+    failed: list[tuple[str, str, str, str]] = []
 
-    async def _one(filename: str, text: str, voice_code: str, rate: str) -> None:
+    async def _try_save(
+        filename: str,
+        text: str,
+        voice_code: str,
+        rate: str,
+        *,
+        attempts: int,
+        base_delay: float,
+        timeout_sec: float,
+    ) -> bool:
         nonlocal generated, reused, fallbacks, done
         out = audio_dir / filename
         if out.exists() and out.stat().st_size > 1000:
             reused += 1
             done += 1
-            return
+            return True
         voice = VOICES[voice_code]
         spoken = prepare_tts_text(text)
         tmp = out.with_suffix(".mp3.tmp")
+        for attempt in range(attempts):
+            used_fallback = bool(attempt >= attempts - 1 and VOICES["F"] != voice)
+            active_voice = VOICES["F"] if used_fallback else voice
+            try:
+                comm = edge_tts.Communicate(
+                    text=spoken, voice=active_voice, rate=rate, max_retries=0
+                )
+                await asyncio.wait_for(comm.save(str(tmp)), timeout=timeout_sec)
+                if tmp.exists() and tmp.stat().st_size > 500:
+                    tmp.replace(out)
+                    generated += 1
+                    if used_fallback:
+                        fallbacks += 1
+                    done += 1
+                    if done % 20 == 0 or done == total:
+                        fb_note = f" fallback_f={fallbacks}" if fallbacks else ""
+                        print(
+                            f"  [audio {done}/{total}] generated={generated} reused={reused}{fb_note} ({time.time() - t0:.1f}s)",
+                            flush=True,
+                        )
+                    await asyncio.sleep(0.1)
+                    return True
+            except Exception:
+                tmp.unlink(missing_ok=True)
+                if attempt < attempts - 1:
+                    await asyncio.sleep(base_delay * (attempt + 1))
+        return False
+
+    async def _one(filename: str, text: str, voice_code: str, rate: str) -> None:
+        out = audio_dir / filename
+        if out.exists() and out.stat().st_size > 1000:
+            await _try_save(filename, text, voice_code, rate, attempts=1, base_delay=0.0, timeout_sec=10.0)
+            return
         async with sem:
-            for attempt in range(4):
-                used_fallback = bool(attempt >= 3 and VOICES["F"] != voice)
-                active_voice = VOICES["F"] if used_fallback else voice
-                try:
-                    comm = edge_tts.Communicate(
-                        text=spoken, voice=active_voice, rate=rate, max_retries=0
-                    )
-                    await asyncio.wait_for(comm.save(str(tmp)), timeout=8.0)
-                    if tmp.exists() and tmp.stat().st_size > 500:
-                        tmp.replace(out)
-                        generated += 1
-                        if used_fallback:
-                            fallbacks += 1
-                        done += 1
-                        if done % 20 == 0 or done == total:
-                            fb_note = f" fallback_f={fallbacks}" if fallbacks else ""
-                            print(
-                                f"  [audio {done}/{total}] generated={generated} reused={reused}{fb_note} ({time.time() - t0:.1f}s)",
-                                flush=True,
-                            )
-                        await asyncio.sleep(0.1)
-                        return
-                except Exception:
-                    tmp.unlink(missing_ok=True)
-                    if attempt == 3:
-                        raise
-                    await asyncio.sleep(0.25 * (attempt + 1))
+            ok = await _try_save(
+                filename, text, voice_code, rate, attempts=3, base_delay=0.5, timeout_sec=10.0
+            )
+            if not ok:
+                failed.append((filename, text, voice_code, rate))
 
     await asyncio.gather(*(_one(f, t, v, r) for f, t, v, r in jobs))
+
+    if failed:
+        print(
+            f"  [audio retry] {len(failed)} clip(s) hit transient TTS throttle; cooling down 3s then retrying sequentially...",
+            flush=True,
+        )
+        await asyncio.sleep(3.0)
+        still_failed: list[str] = []
+        for filename, text, voice_code, rate in failed:
+            ok = await _try_save(
+                filename, text, voice_code, rate, attempts=4, base_delay=1.5, timeout_sec=12.0
+            )
+            if not ok:
+                still_failed.append(filename)
+        if still_failed:
+            raise RuntimeError(
+                f"Edge TTS synthesis failed after sequential retry for {len(still_failed)} clip(s): {still_failed[:10]}"
+            )
+
     return generated, reused
 
 

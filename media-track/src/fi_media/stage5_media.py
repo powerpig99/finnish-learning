@@ -226,43 +226,81 @@ async def _synthesize_edge_tts_jobs(
     done = 0
     fallbacks = 0
     t0 = time.time()
+    failed: list[tuple[str, str, str, Path]] = []
 
-    async def _one(text: str, voice: str, rate: str, out_path: Path) -> None:
+    async def _try_save(
+        text: str,
+        voice: str,
+        rate: str,
+        out_path: Path,
+        *,
+        attempts: int,
+        base_delay: float,
+        timeout_sec: float,
+    ) -> bool:
         nonlocal done, fallbacks
         if out_path.exists() and out_path.stat().st_size > 500:
             done += 1
-            return
+            return True
         spoken = prepare_tts_text(text)
         tmp_path = out_path.with_suffix(".mp3.tmp")
+        out_path.parent.mkdir(parents=True, exist_ok=True)
+        for attempt in range(attempts):
+            used_fallback = bool(attempt >= attempts - 1 and fallback_voice and fallback_voice != voice)
+            active_voice = fallback_voice if used_fallback and fallback_voice else voice
+            try:
+                comm = edge_tts.Communicate(
+                    text=spoken, voice=active_voice, rate=rate, max_retries=0
+                )
+                await asyncio.wait_for(comm.save(str(tmp_path)), timeout=timeout_sec)
+                if tmp_path.exists() and tmp_path.stat().st_size > 500:
+                    tmp_path.replace(out_path)
+                    done += 1
+                    if used_fallback:
+                        fallbacks += 1
+                    if done % 10 == 0 or done == total:
+                        fb_note = f", fallback={fallbacks}" if fallbacks else ""
+                        console.print(
+                            f"  [dim][SlowAudio {done}/{total}{fb_note} · {time.time() - t0:.1f}s][/dim]"
+                        )
+                    await asyncio.sleep(0.1)
+                    return True
+            except Exception:
+                tmp_path.unlink(missing_ok=True)
+                if attempt < attempts - 1:
+                    await asyncio.sleep(base_delay * (attempt + 1))
+        return False
+
+    async def _one(text: str, voice: str, rate: str, out_path: Path) -> None:
+        if out_path.exists() and out_path.stat().st_size > 500:
+            await _try_save(text, voice, rate, out_path, attempts=1, base_delay=0.0, timeout_sec=10.0)
+            return
         async with sem:
-            out_path.parent.mkdir(parents=True, exist_ok=True)
-            for attempt in range(4):
-                used_fallback = bool(attempt >= 3 and fallback_voice and fallback_voice != voice)
-                active_voice = fallback_voice if used_fallback and fallback_voice else voice
-                try:
-                    comm = edge_tts.Communicate(
-                        text=spoken, voice=active_voice, rate=rate, max_retries=0
-                    )
-                    await asyncio.wait_for(comm.save(str(tmp_path)), timeout=8.0)
-                    if tmp_path.exists() and tmp_path.stat().st_size > 500:
-                        tmp_path.replace(out_path)
-                        done += 1
-                        if used_fallback:
-                            fallbacks += 1
-                        if done % 10 == 0 or done == total:
-                            fb_note = f", fallback={fallbacks}" if fallbacks else ""
-                            console.print(
-                                f"  [dim][SlowAudio {done}/{total}{fb_note} · {time.time() - t0:.1f}s][/dim]"
-                            )
-                        await asyncio.sleep(0.1)
-                        return
-                except Exception:
-                    tmp_path.unlink(missing_ok=True)
-                    if attempt == 3:
-                        raise
-                    await asyncio.sleep(0.25 * (attempt + 1))
+            ok = await _try_save(
+                text, voice, rate, out_path, attempts=3, base_delay=0.5, timeout_sec=10.0
+            )
+            if not ok:
+                failed.append((text, voice, rate, out_path))
 
     await asyncio.gather(*(_one(t, v, r, p) for t, v, r, p in jobs))
+
+    if failed:
+        console.print(
+            f"  [yellow][SlowAudio retry] {len(failed)} clip(s) hit transient TTS throttle; cooling down 3s then retrying sequentially...[/yellow]"
+        )
+        await asyncio.sleep(3.0)
+        still_failed: list[str] = []
+        for text, voice, rate, out_path in failed:
+            ok = await _try_save(
+                text, voice, rate, out_path, attempts=4, base_delay=1.5, timeout_sec=12.0
+            )
+            if not ok:
+                still_failed.append(out_path.name)
+        if still_failed:
+            raise RuntimeError(
+                f"SlowAudio Edge TTS failed after sequential retry for {len(still_failed)} clip(s): {still_failed[:10]}"
+            )
+
     return done, fallbacks
 
 

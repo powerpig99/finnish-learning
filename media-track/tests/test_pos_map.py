@@ -9,6 +9,7 @@ def test_clean_finnish_lemma_strips_compound_markers_and_punct():
     assert clean_finnish_lemma("home#talo") == "hometalo"
     assert clean_finnish_lemma(" «Skoolata!» ") == "skoolata"
     assert clean_finnish_lemma("ero|juhlat.") == "erojuhlat"
+    assert clean_finnish_lemma('gaala"-sana') == "gaala-sana"
 
 
 def test_finnish_freq_index_tsv_override_and_wordfreq(tmp_path: Path):
@@ -72,3 +73,13 @@ def test_finnish_freq_index_live_wordfreq_and_voikko():
         assert voikko.lemmatize_token("työvoimana", "NOUN") == ("työvoima", "NOUN")
         assert voikko.lemmatize_token("ruandalaista", "NOUN") == ("ruandalainen", "ADJ")
         assert voikko.lemmatize_token("hometalossa", "NOUN") == ("hometalo", "NOUN")
+        # Break same-class/same-stem Voikko FST ties by contextual spaCy agreement then Finnish Zipf frequency
+        assert voikko.lemmatize_token("vuotta", "NOUN") == ("vuosi", "NOUN")
+        assert voikko.lemmatize_token("ilmastonmuutokseen", "NOUN") == ("ilmastonmuutos", "NOUN")
+        assert voikko.lemmatize_token("kerroista", "NOUN") == ("kerta", "NOUN")
+        assert voikko.lemmatize_token("häät", "NOUN") == ("hää", "NOUN")
+        assert voikko.lemmatize_token("roskalavalle", "NOUN") == ("roskalava", "NOUN")
+        assert voikko.lemmatize_token("pelkäät", "VERB") == ("pelätä", "VERB")
+        assert voikko.lemmatize_token("kuulla", "VERB") == ("kuulla", "VERB")
+        assert voikko.lemmatize_token("solariumia", "NOUN") == ("solarium", "NOUN")
+        assert voikko.lemmatize_token("herätä", "VERB", preferred_lemma="herätä") == ("herätä", "VERB")
