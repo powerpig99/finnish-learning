@@ -173,7 +173,12 @@ def _ensure_raw_video_link(ep_dir: Path, video: Path) -> Path:
 @app.command()
 def ingest(
     episode: str = typer.Option(..., "--episode", "-e", help="Episode identifier, e.g. aikuiset_s01e01"),
-    video: Path = typer.Option(..., "--video", "-v", help="Path to source .mkv/.mp4 video"),
+    video: Optional[Path] = typer.Option(
+        None,
+        "--video",
+        "-v",
+        help="Path to source video/audio (.mkv/.mp4/.m4a/.mp3; auto-detected in episodes/<ep>/raw/ if omitted)",
+    ),
     srt: Optional[Path] = typer.Option(None, "--srt", help="Optional external Finnish .srt/.vtt file"),
     backend: Optional[Literal["mlx_local", "colab_cli"]] = typer.Option(None, "--backend"),
     start_offset: Optional[float] = typer.Option(None, "--start-offset", help="Skip intro theme seconds"),
@@ -187,7 +192,14 @@ def ingest(
     ep_dir = cfg.episode_dir(episode)
     work_dir = ep_dir / "work"
     work_dir.mkdir(parents=True, exist_ok=True)
-    video = _ensure_raw_video_link(ep_dir, video)
+    if video is not None:
+        video = _ensure_raw_video_link(ep_dir, video)
+    else:
+        video = _find_source_video(ep_dir)
+        if video is None:
+            raise typer.BadParameter(
+                f"No video/audio found in {ep_dir / 'raw'}. Pass --video or place media in raw/."
+            )
     offset = start_offset if start_offset is not None else cfg.asr.start_offset_sec
 
     audio_flac, resolved_srt, duration_sec = extract_audio_and_embedded_srt(
@@ -423,12 +435,21 @@ def cmd_build_media(
     video: Optional[Path] = typer.Option(None, "--video", "-v"),
     condensed: bool = typer.Option(True, "--condensed/--no-condensed"),
     force: bool = typer.Option(False, "--force"),
+    slow_tts_mode: Optional[Literal["spoken_reduction", "all", "off"]] = typer.Option(
+        None, "--slow-tts-mode", help="Override SlowAudio synthesis mode ('spoken_reduction', 'all', or 'off')"
+    ),
 ) -> None:
     """Stage 5: Slice boundary-clamped clips, WebP frames, SlowAudio, condensed.mp3, and HTML Episode Workbook."""
     cfg = load_config()
     scope_idx = chunk or 0
     approved_doc, line_audio_map, condensed_path = build_chunk_media(
-        episode, scope_idx, cfg, source_video=video, build_condensed=condensed, force=force
+        episode,
+        scope_idx,
+        cfg,
+        source_video=video,
+        build_condensed=condensed,
+        force=force,
+        slow_tts_mode=slow_tts_mode,
     )
     scene_html, index_html = build_scene_reader(episode, scope_idx, cfg, line_audio_map=line_audio_map)
     console.print(
@@ -445,6 +466,14 @@ def export(
     apkg: bool = typer.Option(False, "--apkg", help="Also export portable offline .apkg via genanki"),
     ankiconnect: bool = typer.Option(True, "--ankiconnect/--no-ankiconnect"),
     sync_known_first: bool = typer.Option(True, "--sync-known/--no-sync-known"),
+    deck: Optional[str] = typer.Option(
+        None, "--deck", help="Optional target Anki deck override (e.g. 'Finnish::MediaImmersion::Not a ToE')"
+    ),
+    card_mode: Literal["1mode", "3mode"] = typer.Option(
+        "1mode",
+        "--card-mode",
+        help="Anki card template mode: '1mode' (Listening-First) or '3mode' (Recognition + Dictation + Production)",
+    ),
 ) -> None:
     """Stage 6: Auto-launch Anki (macOS), sync mature cards, and push approved cards (with .apkg fallback)."""
     cfg = load_config()
@@ -458,12 +487,14 @@ def export(
                     f"[green]Anki maturity sync:[/green] MediaImmersion +{sync_res['media_promoted']}, "
                     f"Existing Finnish decks +{sync_res['existing_promoted']}"
                 )
-            res = export_chunk_ankiconnect(episode, scope_idx, cfg)
+            res = export_chunk_ankiconnect(
+                episode, scope_idx, cfg, deck_name=deck, card_mode=card_mode
+            )
             did_live = True
             web_note = " · AnkiWeb synced" if res.get("ankiweb_synced") else ""
             upd_note = f", updated={res['updated']}" if res.get("updated") else ""
             console.print(
-                f"[green]AnkiConnect export complete:[/green] added={res['added']}{upd_note}, "
+                f"[green]AnkiConnect export complete ({card_mode}):[/green] added={res['added']}{upd_note}, "
                 f"skipped_existing={res['skipped']}{web_note}"
             )
         except AnkiConnectError as exc:
@@ -471,7 +502,7 @@ def export(
             apkg = True
 
     if apkg or not did_live:
-        apkg_path = export_chunk_apkg(episode, scope_idx, cfg)
+        apkg_path = export_chunk_apkg(episode, scope_idx, cfg, deck_name=deck, card_mode=card_mode)
         console.print(f"[green]Portable Anki package written:[/green] {apkg_path}")
 
 
@@ -546,6 +577,9 @@ def run_episode_pipeline(
     condensed: bool = True,
     do_export: bool = True,
     apkg: bool = False,
+    deck: str | None = None,
+    card_mode: Literal["1mode", "3mode"] = "1mode",
+    slow_tts_mode: str | None = None,
 ) -> dict[str, Any]:
     """Resumable state-machine runner: executes all ready stages and pauses ONLY at pending gates."""
     ep_dir = cfg.episode_dir(episode)
@@ -792,7 +826,12 @@ def run_episode_pipeline(
 
     # Stage 5: Local Media Slicing, Stills, SlowAudio, Condensed Track & Episode Workbook
     approved_doc, line_audio_map, condensed_path = build_chunk_media(
-        episode, scope_idx, cfg, source_video=video, build_condensed=condensed
+        episode,
+        scope_idx,
+        cfg,
+        source_video=video,
+        build_condensed=condensed,
+        slow_tts_mode=slow_tts_mode,
     )
     scene_html, index_html = build_scene_reader(episode, scope_idx, cfg, line_audio_map=line_audio_map)
     console.print(
@@ -809,19 +848,23 @@ def run_episode_pipeline(
                 f"[green]Anki maturity sync:[/green] Media +{sres['media_promoted']}, "
                 f"Existing FI +{sres['existing_promoted']}"
             )
-            res = export_chunk_ankiconnect(episode, scope_idx, cfg)
+            res = export_chunk_ankiconnect(
+                episode, scope_idx, cfg, deck_name=deck, card_mode=card_mode
+            )
             did_live = True
             web_note = " · AnkiWeb synced" if res.get("ankiweb_synced") else ""
             upd_note = f", updated={res['updated']}" if res.get("updated") else ""
             console.print(
-                f"[green]AnkiConnect export complete:[/green] added={res['added']}{upd_note}, "
+                f"[green]AnkiConnect export complete ({card_mode}):[/green] added={res['added']}{upd_note}, "
                 f"skipped={res['skipped']}{web_note}"
             )
         except AnkiConnectError as exc:
             console.print(f"[yellow]{exc} — falling back to portable .apkg export.[/yellow]")
             apkg = True
         if apkg or not did_live:
-            apkg_path = export_chunk_apkg(episode, scope_idx, cfg)
+            apkg_path = export_chunk_apkg(
+                episode, scope_idx, cfg, deck_name=deck, card_mode=card_mode
+            )
             console.print(f"[green]Portable Anki package written:[/green] {apkg_path}")
 
     console.print(f"[bold green]Done![/bold green] Preview with: uv run fi-pipe serve -e {episode} --open")
@@ -831,7 +874,12 @@ def run_episode_pipeline(
 @app.command()
 def run(
     episode: str = typer.Option(..., "--episode", "-e", help="Episode or movie identifier, e.g. aikuiset_s01e01"),
-    video: Optional[Path] = typer.Option(None, "--video", "-v", help="Optional video path (auto-detected in episodes/<ep>/raw/ if omitted)"),
+    video: Optional[Path] = typer.Option(
+        None,
+        "--video",
+        "-v",
+        help="Optional video/audio path (.mkv/.mp4/.m4a/.mp3; auto-detected in episodes/<ep>/raw/ if omitted)",
+    ),
     srt: Optional[Path] = typer.Option(None, "--srt", help="Optional external Finnish .srt/.vtt file"),
     chunk: Optional[int] = typer.Option(None, "--chunk", "-c", help="Specific act/chunk (1..N); omit for the full episode"),
     mode: Optional[LearnerMode] = typer.Option(None, "--mode"),
@@ -843,6 +891,13 @@ def run(
     condensed: bool = typer.Option(True, "--condensed/--no-condensed"),
     do_export: bool = typer.Option(True, "--export/--no-export"),
     apkg: bool = typer.Option(False, "--apkg", help="Also write portable .apkg"),
+    deck: Optional[str] = typer.Option(None, "--deck", help="Optional Anki deck override"),
+    card_mode: Literal["1mode", "3mode"] = typer.Option(
+        "1mode", "--card-mode", help="Anki card template mode ('1mode' or '3mode')"
+    ),
+    slow_tts_mode: Optional[Literal["spoken_reduction", "all", "off"]] = typer.Option(
+        None, "--slow-tts-mode", help="Override SlowAudio synthesis mode ('spoken_reduction', 'all', or 'off')"
+    ),
 ) -> None:
     """Single resumable pipeline runner: advances deterministically and pauses ONLY at pending gates."""
     cfg = load_config()
@@ -861,6 +916,9 @@ def run(
         condensed=condensed,
         do_export=do_export,
         apkg=apkg,
+        deck=deck,
+        card_mode=card_mode,
+        slow_tts_mode=slow_tts_mode,
     )
 
 

@@ -20,6 +20,7 @@ from fi_media.models import (
     ApprovedCardsDocument,
     WhisperXDocument,
 )
+from fi_media.stage1_asr import has_video_stream, probe_media
 from fi_media.stage4_guide import scope_suffix
 
 console = Console()
@@ -304,16 +305,23 @@ async def _synthesize_edge_tts_jobs(
     return done, fallbacks
 
 
-def synthesize_slow_audio(cards: list[ApprovedCard], media_dir: Path, cfg: PipelineConfig) -> int:
-    """Synthesize slow Finnish reference MP3s via edge-tts (Noora/Harri) for spoken-reduction cards."""
+def synthesize_slow_audio(
+    cards: list[ApprovedCard],
+    media_dir: Path,
+    cfg: PipelineConfig,
+    *,
+    mode_override: str | None = None,
+) -> int:
+    """Synthesize slow Finnish reference MP3s via edge-tts (Noora/Harri) for spoken-reduction cards (or all)."""
     tts_cfg = cfg.media.slow_tts
-    if not tts_cfg.enabled or tts_cfg.mode == "off":
+    active_mode = mode_override or tts_cfg.mode
+    if (not tts_cfg.enabled and mode_override is None) or active_mode == "off":
         return 0
 
     jobs: list[tuple[str, str, str, Path]] = []
     for card in cards:
-        need_slow = tts_cfg.mode == "all" or (
-            tts_cfg.mode == "spoken_reduction" and card.has_spoken_reduction
+        need_slow = active_mode == "all" or (
+            active_mode == "spoken_reduction" and card.has_spoken_reduction
         )
         if not need_slow:
             continue
@@ -422,12 +430,17 @@ def build_condensed_audio(
     return out_mp3
 
 
+VIDEO_MEDIA_EXTS = ("*.mkv", "*.mp4", "*.mov", "*.webm", "*.m4v")
+AUDIO_MEDIA_EXTS = ("*.m4a", "*.mp3", "*.wav", "*.flac", "*.ogg", "*.opus", "*.aac")
+
+
 def _find_source_video(episode_dir: Path) -> Path | None:
+    """Locate source video or audio-only media file inside episodes/<ep>/raw/."""
     raw_dir = episode_dir / "raw"
     if not raw_dir.exists():
         return None
-    for ext in ("*.mkv", "*.mp4", "*.mov", "*.webm", "*.m4v"):
-        hits = sorted(raw_dir.glob(ext))
+    for ext in (*VIDEO_MEDIA_EXTS, *AUDIO_MEDIA_EXTS):
+        hits = [p for p in sorted(raw_dir.glob(ext)) if p.exists()]
         if hits:
             return hits[0]
     return None
@@ -441,10 +454,12 @@ def build_chunk_media(
     source_video: Path | None = None,
     build_condensed: bool = True,
     force: bool = False,
+    slow_tts_mode: str | None = None,
 ) -> tuple[ApprovedCardsDocument, dict[str, str], Path | None]:
     """
     Slice boundary-clamped native audio for all lines in scope (chunk_idx=0 for whole episode),
-    midpoint WebP frames for approved cards, SlowAudio via edge-tts, and optional condensed.mp3.
+    midpoint WebP frames for approved cards (skipped automatically for audio-only media),
+    SlowAudio via edge-tts, and optional condensed.mp3.
     """
     ep_dir = cfg.episode_dir(episode_id)
     work_dir = ep_dir / "work"
@@ -457,6 +472,15 @@ def build_chunk_media(
     audio_source = video_path if (video_path and video_path.exists()) else (work_dir / "audio_16k.flac")
     if not audio_source.exists():
         raise FileNotFoundError(f"No video or audio source found in {ep_dir}")
+
+    has_video = False
+    if video_path and video_path.exists():
+        media_meta = probe_media(video_path)
+        has_video = has_video_stream(media_meta)
+        if not has_video:
+            console.print(
+                f"[cyan]Audio-only source detected ({video_path.name}) — skipping video frame extraction.[/cyan]"
+            )
 
     suf = scope_suffix(chunk_idx)
     wx_doc = WhisperXDocument.model_validate_json((work_dir / "whisperx.json").read_text(encoding="utf-8"))
@@ -512,7 +536,7 @@ def build_chunk_media(
             for fut in futs:
                 fut.result()
 
-    has_video = bool(video_path and video_path.exists())
+    # Attach native audio + extract midpoint screenshots for approved cards (video sources only)
     shot_jobs: list[tuple[ApprovedCard, Path]] = []
     for card in approved_doc.cards:
         if card.line_id in line_audio_map:
@@ -560,7 +584,7 @@ def build_chunk_media(
             for card, fut in futs:
                 card.screenshot_file = fut.result().name
 
-    synthesize_slow_audio(approved_doc.cards, media_dir, cfg)
+    synthesize_slow_audio(approved_doc.cards, media_dir, cfg, mode_override=slow_tts_mode)
     approved_path.write_text(approved_doc.model_dump_json(indent=2), encoding="utf-8")
 
     condensed_path: Path | None = None

@@ -63,6 +63,18 @@ def probe_media(video_path: Path) -> dict[str, Any]:
     return json.loads(proc.stdout)
 
 
+def has_video_stream(probe_meta: dict[str, Any]) -> bool:
+    """Return True if probe metadata contains a real video stream (ignoring attached album art)."""
+    for stream in probe_meta.get("streams", []):
+        if stream.get("codec_type") != "video":
+            continue
+        disp = stream.get("disposition") or {}
+        if int(disp.get("attached_pic", 0)):
+            continue
+        return True
+    return False
+
+
 def detect_yle_areena_url(video_path: Path, probe_meta: dict[str, Any] | None = None) -> str | None:
     """Detect an Yle Areena episode URL from video metadata tags or filename `[1-XXXXXXX]`."""
     tags = (probe_meta or {}).get("format", {}).get("tags") or {}

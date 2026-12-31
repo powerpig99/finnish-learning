@@ -144,12 +144,15 @@ class AnkiConfig(BaseModel):
         ]
     )
     note_type: str = "FinnishMedia_iPlus1"
+    note_type_3mode: str = "FinnishMedia_iPlus1_3Mode"
     mature_interval_days: int = 21
     auto_launch_anki: bool = True
     auto_launch_wait_sec: int = 15
     auto_sync_ankiweb: bool = True
     genanki_model_id: int = 1847293001
     genanki_deck_id: int = 2048919001
+    genanki_model_id_3mode: int = 1847293002
+    genanki_deck_id_3mode: int = 2048919002
 
 
 class PipelineConfig(BaseModel):
