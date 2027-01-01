@@ -1,10 +1,10 @@
 # Finnish Media Immersion Companion Track (`media-track`)
 
-A local-first, resumable Python + Agent-in-the-Loop pipeline (`fi-pipe`) that turns authentic Finnish TV episodes and feature films (`.mp4`/`.mkv`, including Yle Areena downloads with auto-fetched official Finnish `.vtt` subtitles!) into four high-leverage study artifacts for the **entire episode or movie** by default (or per chunk with `--chunk N`):
+A local-first, resumable Python + Agent-in-the-Loop pipeline (`fi-pipe`) that turns authentic Finnish TV episodes, feature films (`.mp4`/`.mkv`, including Yle Areena downloads with auto-fetched official Finnish `.vtt` subtitles!), and audio-only podcasts (`.m4a`/`.mp3`) into four high-leverage study artifacts for the **entire title** by default (or per chunk with `--chunk N`):
 
 1. **Episode Companion Guide (Markdown)** — `episodes/<ep>/output/companion_guide_episode.md` (Act-by-Act map, full English translations, concise Finnish target glosses with *rektio* / case cues, and *puhekieli* grammar notes)
 2. **Local Interactive HTML Episode Workbook** — `episodes/<ep>/output/episode_workbook.html` & `index.html` (calm single-column sidebar matching [Finnish Learning Companion](../index.html), Act filter pills, click-to-play native actor audio, *Puhekieli* / *Kirjakieli* toggle, full English translations, Listening Recall trainer, and embedded `condensed.mp3`)
-3. **Atomic Listening-First Anki Deck (`Finnish::MediaImmersion`)** — native actor audio + midpoint `.webp` still + conditional `edge-tts` Slow Finnish (`fi-FI-NooraNeural` / `fi-FI-HarriNeural` at `-25%`) + full `SentenceTranslation` on every card back, synced automatically via AnkiConnect + AnkiWeb (with `.apkg` offline fallback)
+3. **Atomic Listening-First Anki Deck (`Finnish::MediaImmersion`, 1-mode or 3-mode)** — native actor/podcast audio + midpoint `.webp` still (video sources) + `edge-tts` Slow Finnish (`fi-FI-NooraNeural` default at `-25%` while `HarriNeural` has upstream WS 1006 drops) + full `SentenceTranslation` on every card back (`FinnishMedia_iPlus1` 1-mode for TV/film; `FinnishMedia_iPlus1_3Mode` with Recognition + Dictation + EN→FI Production for `--card-mode 3mode` audio-only podcasts), synced automatically via AnkiConnect + AnkiWeb (with `.apkg` offline fallback)
 4. **Condensed Dialogue Audio** — `episodes/<ep>/output/condensed.mp3` for passive review
 
 ## Copyright & Privacy Hygiene

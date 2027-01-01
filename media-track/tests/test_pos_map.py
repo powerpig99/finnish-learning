@@ -90,3 +90,32 @@ def test_finnish_freq_index_live_wordfreq_and_voikko():
         assert voikko.lemmatize_token("tulevansa", "VERB") == ("tulla", "VERB")
         assert voikko.lemmatize_token("näkeväni", "VERB") == ("nähdä", "VERB")
         assert voikko.lemmatize_token("saavuttava", "ADJ") == ("saavuttava", "ADJ")
+        # Agent participles (-ma/-mä) resolve to their verb infinitive instead of bogus NOUN lemmas
+        for surf, expected in [
+            ("näkemäni", "nähdä"),
+            ("valmistamia", "valmistaa"),
+            ("järjestämät", "järjestää"),
+            ("kirjoittamansa", "kirjoittaa"),
+            ("ottama", "ottaa"),
+        ]:
+            assert voikko.lemmatize_token(surf, "VERB") == (expected, "VERB"), surf
+            assert voikko.lemmatize_token(surf, "NOUN") == (expected, "VERB"), surf
+        # Type II monosyllabic -da/-dä present participles (where Voikko omits PARTICIPLE) resolve under VERB while ADJ stays ADJ
+        assert voikko.lemmatize_token("käyvä", "VERB") == ("käydä", "VERB")
+        assert voikko.lemmatize_token("jäävä", "VERB") == ("jäädä", "VERB")
+        assert voikko.lemmatize_token("jäävänsä", "VERB") == ("jäädä", "VERB")
+        assert voikko.lemmatize_token("saava", "VERB") == ("saada", "VERB")
+        assert voikko.lemmatize_token("käyvä", "ADJ") == ("käyvä", "ADJ")
+        assert voikko.lemmatize_token("luova", "ADJ") == ("luova", "ADJ")
+        assert voikko.lemmatize_token("kestävä", "ADJ") == ("kestävä", "ADJ")
+        assert voikko.lemmatize_token("ymmärrettävä", "ADJ") == ("ymmärrettävä", "ADJ")
+        # Partitive singular -mista/-mistä verbal nouns must not collapse into bogus agent participles
+        assert voikko.lemmatize_token("johtamista", "NOUN", preferred_lemma="johtaminen") == ("johtaa", "VERB")
+        assert voikko.lemmatize_token("tekemistä", "NOUN", preferred_lemma="tekeminen") == ("tehdä", "VERB")
+        assert voikko.lemmatize_token("kaupunkitekemistä", "NOUN", preferred_lemma="kaupunkitekeminen") == (
+            "kaupunkitekeminen",
+            "NOUN",
+        )
+        # Genuine lexicalized -ma/-mä nouns remain NOUN
+        for lex_noun in ("elämä", "kuolema", "sanoma", "tapahtuma", "mittarilukema", "sulkeuma", "rintama"):
+            assert voikko.lemmatize_token(lex_noun, "NOUN") == (lex_noun, "NOUN"), lex_noun

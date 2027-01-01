@@ -215,8 +215,25 @@ class VoikkoAnalyzer:
             surf_miss = 0 if (norm_surface and cand_bf == norm_surface) else 1
             return (_stem_count(ana), pref_miss, -_fi_zipf(cand_bf), -_component_zipf(ana), surf_miss)
 
-        preferred_matches = [a for a in analyses if a.get("CLASS") in preferred_classes]
+        preferred_matches = [
+            a
+            for a in analyses
+            if a.get("CLASS") in preferred_classes
+            and not (up_pos == "NOUN" and a.get("PARTICIPLE") == "agent")
+        ]
         chosen = min(preferred_matches, key=_rank_analysis) if preferred_matches else None
+        # Partitive singular of -minen verbal nouns (-mista/-mistä, e.g. johtamista, tekemistä)
+        # triggers a spurious Voikko agent-participle elative-plural analysis (johtama + -ista)
+        # alongside the true teonsana analysis. Match simplex -minen to its verb infinitive
+        # consistently with all other -minen cases, while preserving multi-stem compounds.
+        if chosen is None and up_pos == "NOUN" and norm_pref.endswith("minen"):
+            simplex_verbs = [
+                a for a in analyses if a.get("CLASS") == "teonsana" and _stem_count(a) == 1
+            ]
+            if simplex_verbs:
+                chosen = min(simplex_verbs, key=_rank_analysis)
+            else:
+                return norm_pref, "NOUN"
         # Voikko sometimes lists spurious multi-stem compounds before simplex stems (e.g.
         # "kahvilasi" -> kahvi+lasi before kahvila, "ruandalaista" -> ruanda+laki before ruandalainen).
         if (
@@ -229,12 +246,14 @@ class VoikkoAnalyzer:
                 for a in analyses
                 if a.get("CLASS") in {"nimisana", "laatusana", "nimisana_laatusana"}
                 and _stem_count(a) == 1
+                and not (up_pos == "NOUN" and a.get("PARTICIPLE") == "agent")
             ]
             if simplex_na:
                 chosen = min(simplex_na, key=_rank_analysis)
-        # Finnish participles (-nut/-nyt past, -va/-vä present in participial clauses like
-        # "toivoo saavuttavansa") are returned by Voikko as CLASS="laatusana" with passive
-        # BEFORE active. When spaCy tags the token as VERB/AUX, prefer active over passive.
+        # Finnish participles (-nut/-nyt past, -va/-vä present, -ma/-mä agent in participial clauses
+        # like "toivoo saavuttavansa", "minun näkemäni valo", "syvälle käyvä matka") are returned by
+        # Voikko as CLASS="laatusana" (with passive before active, and Type II -da/-dä verbs omitting
+        # PARTICIPLE) or CLASS="nimisana" with PARTICIPLE="agent".
         if chosen is None and up_pos in {"VERB", "AUX"}:
             for p_type in ("past_active", "past_passive", "present_active", "present_passive"):
                 for a in analyses:
@@ -242,6 +261,18 @@ class VoikkoAnalyzer:
                         chosen = a
                         break
                 if chosen is not None:
+                    break
+        if chosen is None and up_pos in {"VERB", "AUX"}:
+            for a in analyses:
+                if a.get("CLASS") == "nimisana" and a.get("PARTICIPLE") == "agent":
+                    chosen = a
+                    break
+        if chosen is None and up_pos in {"VERB", "AUX"}:
+            for a in analyses:
+                if a.get("CLASS") == "laatusana" and re.search(
+                    r"\+v\+[aä]\(\+[aä]\)", a.get("WORDBASES", "")
+                ):
+                    chosen = a
                     break
         if chosen is None:
             # Prefer non-proper-noun lexical analysis (fewest stems, spaCy match, highest Zipf)
@@ -258,10 +289,22 @@ class VoikkoAnalyzer:
         bf = clean_finnish_lemma(chosen.get("BASEFORM", ""))
         v_cls = chosen.get("CLASS", "")
         participle_kind = chosen.get("PARTICIPLE", "")
-        if (
+        is_type2_pres_part = (
             up_pos in {"VERB", "AUX"}
             and v_cls == "laatusana"
-            and participle_kind in {"past_active", "past_passive", "present_active", "present_passive"}
+            and bool(re.search(r"\+v\+[aä]\(\+[aä]\)", chosen.get("WORDBASES", "")))
+        )
+        is_agent_part = v_cls == "nimisana" and participle_kind == "agent" and _stem_count(chosen) == 1
+        if (
+            (
+                up_pos in {"VERB", "AUX"}
+                and v_cls == "laatusana"
+                and (
+                    participle_kind in {"past_active", "past_passive", "present_active", "present_passive"}
+                    or is_type2_pres_part
+                )
+            )
+            or is_agent_part
         ):
             resolved_verb: str | None = None
             if participle_kind == "past_active":

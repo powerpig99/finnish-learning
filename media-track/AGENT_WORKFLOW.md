@@ -1,12 +1,15 @@
 # Agent-in-the-Loop Workflow (`agent_handoff`) — Finnish Media Track
 
-One resumable loop processes any Finnish TV episode or feature film end-to-end with **zero paid LLM API keys**: Python runs all deterministic media, Yle subtitle fetching, NLP (Homebrew `libvoikko` + spaCy `fi_core_news_lg` + `wordfreq`), SQLite, HTML, and Anki stages via `fi-pipe run`, pausing **only** at the 4 reasoning/curation gates.
+One resumable loop processes any Finnish TV episode, feature film, or audio-only podcast end-to-end with **zero paid LLM API keys**: Python runs all deterministic media, Yle subtitle fetching, NLP (Homebrew `libvoikko` + spaCy `fi_core_news_lg` + `wordfreq`), SQLite, HTML, and Anki stages via `fi-pipe run`, pausing **only** at the 4 reasoning/curation gates.
 
-## Process Any Episode or Movie (`<ep>`)
+## Process Any Episode, Movie, or Podcast (`<ep>`)
 
-1. **Start the episode** by passing `--video` (automatically symlinks into `media-track/episodes/<ep>/raw/` and auto-fetches official Yle Areena `fin` VTT subtitles via `yt-dlp`):
+1. **Start the episode or podcast** by passing `--video` (accepts `.mp4`/`.mkv` video or `.m4a`/`.mp3` audio-only files; automatically symlinks into `media-track/episodes/<ep>/raw/` and auto-fetches official Yle Areena `fin` VTT subtitles via `yt-dlp` when available):
    ```bash
-   cd media-track && uv run fi-pipe run -e <ep> --video "/path/to/video.mp4"
+   cd media-track && uv run fi-pipe run -e <ep> --video "/path/to/media.mp4"
+   # Audio-only podcast with 3-mode Anki cards & 0.75x SlowAudio on all cards:
+   cd media-track && uv run fi-pipe run -e <ep> --video "/path/to/podcast.m4a" \
+     --deck "Finnish::MediaImmersion::Not a ToE" --card-mode 3mode --slow-tts-mode all
    ```
 2. **Repeat `uv run fi-pipe run -e <ep>` until complete:**
    `fi-pipe run` advances deterministically through all ready stages and pauses only when an artifact is missing:
@@ -18,11 +21,12 @@ One resumable loop processes any Finnish TV episode or feature film end-to-end w
    - **Gate 4 — Curation (`curation/review_queue_episode.yaml`):** Review/edit decisions (`approve` / `skip` / `known`), then finish with:
      ```bash
      uv run fi-pipe run -e <ep> --from-yaml --apkg   # slices media, builds Episode Workbook, auto-launches & syncs Anki + AnkiWeb & writes .apkg
+     # For 3-mode podcast decks, pass: --deck "Finnish::MediaImmersion::Not a ToE" --card-mode 3mode --slow-tts-mode all
      ```
 
-3. **Optional — Public Copyright-Safe `Media Immersion Notes`:**
-   - Author a curated highlight set (~45–65 original Finnish expressions, zero copyrighted transcripts/audio) in `scripts/media_<slug>_data.py`.
-   - Verify schema, `has_reduction` parity, & full-field copyright safety (0 exact/4-gram/character-name overlaps across study sentences and all prose/metadata fields against `aligned_lines.json`) with `uv run --directory media-track python ../scripts/build_media_notes.py <slug> --verify-only`, then run `uv run --directory media-track python ../scripts/build_media_notes.py <slug>` — verifies automatically, synthesizes `fi-FI-NooraNeural` MP3s (`max_retries=0`, dual-voice ready via `VOICES` when `HarriNeural` stabilizes; reuses `media-track/.venv`), writes `media-notes/<slug>/{data.js,index.html}` against shared `media-notes/assets/`, and auto-updates `media-notes/catalog.js`.
+3. **Optional — Public `Media Immersion Notes`:**
+   - Author a curated highlight set (~40–65 Finnish expressions; copyright-safe original sentences for third-party TV/film, or `own_authored=True` + `media_type="podcast"` + `group_key` for own-authored podcasts) in `scripts/media_<slug>_data.py`.
+   - Verify schema, `has_reduction` parity, & full-field copyright safety (for non-`own_authored` guides: 0 exact/4-gram/character-name overlaps across study sentences and all prose/metadata fields against `aligned_lines.json`) with `uv run --directory media-track python ../scripts/build_media_notes.py <slug> --verify-only`, then run `uv run --directory media-track python ../scripts/build_media_notes.py <slug>` — verifies automatically, synthesizes `fi-FI-NooraNeural` MP3s (`max_retries=0`, dual-voice ready via `VOICES` when `HarriNeural` stabilizes; reuses `media-track/.venv`), writes `media-notes/<slug>/{data.js,index.html}` against shared `media-notes/assets/`, and auto-updates `media-notes/catalog.js`. Listen-verify tricky TTS clips via a single concatenated ffmpeg QA reel.
 
 4. **Preview Locally (One HTTP Origin — Avoids Safari `file://` Restrictions):**
    ```bash
