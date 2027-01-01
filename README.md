@@ -15,13 +15,13 @@ Finnish/
 │       └── deploy.yml                         # Stages ONLY index.html + media-notes/ for GitHub Pages
 ├── scripts/
 │   ├── media_aikuiset_s01e01_data.py          # Copyright-safe Aikuiset S01–S03 study notes sources (30 guides)
-│   ├── media_not_a_toe_*_data.py              # Own-authored Not a ToE Posts #528–#529 podcast study notes sources (4 guides)
+│   ├── media_not_a_toe_*_data.py              # Own-authored Not a ToE Posts #528–#530 podcast study notes sources (6 guides)
 │   └── build_media_notes.py                   # Neural FI audio + workbook data + catalog.js builder
 ├── media-notes/
 │   ├── assets/                                # Shared Media Immersion Notes stylesheet & app shell
 │   ├── catalog.js                             # Auto-generated guide catalog rendered dynamically by index.html
 │   ├── aikuiset-s01e01/ … aikuiset-s03e10/    # 30 public Aikuiset S01–S03 study workbooks + neural MP3s
-│   └── not-a-toe-{528,529}-{deep-dive,immersive}/ # 4 public Not a ToE Posts #528–#529 Finnish podcast workbooks + neural MP3s
+│   └── not-a-toe-{528,529,530}-{deep-dive,immersive}/ # 6 public Not a ToE Posts #528–#530 Finnish podcast workbooks + neural MP3s
 └── media-track/                               # Local-first TV/Movie/Podcast Immersion pipeline (`fi-pipe`; episodes/ gitignored)
 ```
 
