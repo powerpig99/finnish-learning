@@ -8,7 +8,7 @@ window.MEDIA_NOTES_DATA = {
     "eyebrow": "Media Immersion · Full Episode (Acts 1–3 · 23 min)",
     "short_title": "Aikuiset · S01E02",
     "card_title": "Offline Launches, Helsinki Slang Verbs, Parish Culture & Spoken Finnish Constructions",
-    "card_summary": "Original, copyright-safe full-episode study notes spanning all three acts of Aikuiset S01E02 ('Offline'): 46 high-leverage B1–C1 expressions and idioms (mikä järki, suruaika, punkku, avajaiset, ottaa iisimmin, liipata läheltä, perua, jonkin merkeissä, opetella ulkoa, sekajäte, kunhan nyt sanoin, tehdä työkseen, jeesata, päästä tunnelmaan, mikä mättää, kerta kaikkiaan, kirkkoherra, olla kohdallaan, käytännössä katsoen, mielipidekysymys, lärvilauta, törmätä, mennä ohi, kestää kauan, roudata…), 7 spoken Finnish grammar pillars (abessive -matta, colloquial 'että', Type 1 assimilation, adessive experiencer…), 14 Helsinki & Finnish cultural notes (Torkkeli, Kallion kirkkoherra, Kuudes Linja, Espoo jokes, Marie-keksit…), 10 ear checks, and 8 real-life speaking reflexes — every sentence paired with kirjakieli, English, and Noora & Harri neural audio.",
+    "card_summary": "Original, copyright-safe full-episode study notes spanning all three acts of Aikuiset S01E02 ('Offline'): 46 high-leverage B1–C1 expressions and idioms (mikä järki, suruaika, punkku, avajaiset, ottaa iisimmin, liipata läheltä, perua, jonkin merkeissä, opetella ulkoa, sekajäte, kunhan nyt sanoin, tehdä työkseen, jeesata, päästä tunnelmaan, mikä mättää, kerta kaikkiaan, kirkkoherra, olla kohdallaan, käytännössä katsoen, mielipidekysymys, lärvilauta, törmätä, mennä ohi, kestää kauan, roudata…), 7 spoken Finnish grammar pillars (abessive -matta, colloquial 'että', Type 1 assimilation, adessive experiencer…), 14 Helsinki & Finnish cultural notes (Torkkeli, Kallion kirkkoherra, Kuudes Linja, Espoo jokes, Marie-keksit…), 10 ear checks, and 8 real-life speaking reflexes — every sentence paired with kirjakieli, English, and native Finnish neural audio.",
     "title": "Aikuiset S01E02 — Offline Culture, Helsinki Slang Verbs & Everyday Spoken Finnish",
     "lead": "Original, copyright-safe full-episode study notes spanning all three acts of Aikuiset (S01E02, 'Offline'): 46 high-ROI spoken expressions and idioms, 7 deeper pillars of Helsinki puhekieli grammar, 14 slang & cultural notes, 10 ear checks, and 8 speaking reflex drills — every sentence paired with canonical kirjakieli, full English translation, and native Finnish neural audio.",
     "context_summary": "In S01E02 ('Offline'), Helsinki's hip social-media culture collides with slow-living idealism, modern parish life, and painfully awkward ex encounters. From outraged rants about phone-free café launches and debates over household recycling rules to dating a charismatic local priest, missing an obvious pizza invitation, and curating the right café soundtrack, the episode packs rich urban Finglish verbs, abessive constructions, and quintessential Kallio cultural references.",
@@ -52,6 +52,8 @@ window.MEDIA_NOTES_DATA = {
       "ipa_cue": "järki → järkeä (partitive) · siinä palaverissa (inessive: 'in that meeting')",
       "voice": "F",
       "has_reduction": false,
+      "show_standard": false,
+      "level": "B2",
       "audio": "audio/v01.mp3",
       "slow_audio": "audio/v01_slow.mp3"
     },
@@ -69,6 +71,8 @@ window.MEDIA_NOTES_DATA = {
       "ipa_cue": "raahaat sen → raahaat hänet · eron jälkeen ('after the breakup')",
       "voice": "M",
       "has_reduction": true,
+      "show_standard": true,
+      "level": "C1",
       "audio": "audio/v02.mp3",
       "slow_audio": "audio/v02_slow.mp3"
     },
@@ -86,6 +90,8 @@ window.MEDIA_NOTES_DATA = {
       "ipa_cue": "tuoks mä → tuonko minä · punkkuu → punkkua (punaviiniä) · kk → k: punkun",
       "voice": "M",
       "has_reduction": true,
+      "show_standard": true,
+      "level": "B2",
       "audio": "audio/v03.mp3",
       "slow_audio": "audio/v03_slow.mp3"
     },
@@ -103,6 +109,8 @@ window.MEDIA_NOTES_DATA = {
       "ipa_cue": "avajaiset → avajaisiin (illative pl.) · melkeen → melkein",
       "voice": "F",
       "has_reduction": true,
+      "show_standard": true,
+      "level": "B2",
       "audio": "audio/v04.mp3",
       "slow_audio": "audio/v04_slow.mp3"
     },
@@ -120,6 +128,8 @@ window.MEDIA_NOTES_DATA = {
       "ipa_cue": "hirveesti → hirveästi · henkisyys → henkisyydestä (s → d stem change)",
       "voice": "F",
       "has_reduction": true,
+      "show_standard": true,
+      "level": "B2",
       "audio": "audio/v05.mp3",
       "slow_audio": "audio/v05_slow.mp3"
     },
@@ -137,6 +147,8 @@ window.MEDIA_NOTES_DATA = {
       "ipa_cue": "pitäskö sun → pitäisikö sinun · iisi → iisisti / iisimmin",
       "voice": "M",
       "has_reduction": true,
+      "show_standard": true,
+      "level": "B2",
       "audio": "audio/v06.mp3",
       "slow_audio": "audio/v06_slow.mp3"
     },
@@ -154,6 +166,8 @@ window.MEDIA_NOTES_DATA = {
       "ipa_cue": "tää → tämä · liipata → liippaa (Type 4) · läheltä (ablative)",
       "voice": "M",
       "has_reduction": true,
+      "show_standard": true,
+      "level": "C1",
       "audio": "audio/v07.mp3",
       "slow_audio": "audio/v07_slow.mp3"
     },
@@ -171,6 +185,8 @@ window.MEDIA_NOTES_DATA = {
       "ipa_cue": "mun piti peruu → minun piti perua (-ua → -uu assimilation)",
       "voice": "F",
       "has_reduction": true,
+      "show_standard": true,
+      "level": "B1",
       "audio": "audio/v08.mp3",
       "slow_audio": "audio/v08_slow.mp3"
     },
@@ -188,6 +204,8 @@ window.MEDIA_NOTES_DATA = {
       "ipa_cue": "tukkoselta → tukkoiselta · käydä + ADE (kävelyllä)",
       "voice": "M",
       "has_reduction": true,
+      "show_standard": true,
+      "level": "B2",
       "audio": "audio/v09.mp3",
       "slow_audio": "audio/v09_slow.mp3"
     },
@@ -205,6 +223,8 @@ window.MEDIA_NOTES_DATA = {
       "ipa_cue": "toi → tuo · kuulostaa -lta ('sounds like')",
       "voice": "M",
       "has_reduction": true,
+      "show_standard": true,
+      "level": "B2",
       "audio": "audio/v10.mp3",
       "slow_audio": "audio/v10_slow.mp3"
     },
@@ -222,6 +242,8 @@ window.MEDIA_NOTES_DATA = {
       "ipa_cue": "rentoutus → rentoutukseen (illative) · rentoutua ('to relax')",
       "voice": "F",
       "has_reduction": false,
+      "show_standard": false,
+      "level": "C1",
       "audio": "audio/v11.mp3",
       "slow_audio": "audio/v11_slow.mp3"
     },
@@ -239,6 +261,8 @@ window.MEDIA_NOTES_DATA = {
       "ipa_cue": "oli mahtavat bileet (sg. verb with pl. noun) · tarviin → tarvitsen",
       "voice": "F",
       "has_reduction": true,
+      "show_standard": true,
+      "level": "B2",
       "audio": "audio/v12.mp3",
       "slow_audio": "audio/v12_slow.mp3"
     },
@@ -256,6 +280,8 @@ window.MEDIA_NOTES_DATA = {
       "ipa_cue": "pitäiskö → pitäisikö · ens viikolla → ensi viikolla · lounaan (gen. of lounas)",
       "voice": "M",
       "has_reduction": true,
+      "show_standard": true,
+      "level": "C1",
       "audio": "audio/v13.mp3",
       "slow_audio": "audio/v13_slow.mp3"
     },
@@ -273,6 +299,8 @@ window.MEDIA_NOTES_DATA = {
       "ipa_cue": "mä → minä · mut → mutta · unohtu → unohtui · eka → ensimmäinen",
       "voice": "F",
       "has_reduction": true,
+      "show_standard": true,
+      "level": "B2",
       "audio": "audio/v14.mp3",
       "slow_audio": "audio/v14_slow.mp3"
     },
@@ -290,6 +318,8 @@ window.MEDIA_NOTES_DATA = {
       "ipa_cue": "mulle → minulle · me ei käyty → me emme käyneet (1pl passive negative)",
       "voice": "M",
       "has_reduction": true,
+      "show_standard": true,
+      "level": "B2",
       "audio": "audio/v15.mp3",
       "slow_audio": "audio/v15_slow.mp3"
     },
@@ -307,6 +337,8 @@ window.MEDIA_NOTES_DATA = {
       "ipa_cue": "viittiny → viitsinyt · sille → hänelle · nurinpäin ('inside out')",
       "voice": "F",
       "has_reduction": true,
+      "show_standard": true,
+      "level": "B1",
       "audio": "audio/v16.mp3",
       "slow_audio": "audio/v16_slow.mp3"
     },
@@ -324,6 +356,8 @@ window.MEDIA_NOTES_DATA = {
       "ipa_cue": "kattoo → katsoa · kuuluuks toi → kuuluuko tuo · jäte → jätteeseen",
       "voice": "F",
       "has_reduction": true,
+      "show_standard": true,
+      "level": "C1",
       "audio": "audio/v17.mp3",
       "slow_audio": "audio/v17_slow.mp3"
     },
@@ -341,6 +375,8 @@ window.MEDIA_NOTES_DATA = {
       "ipa_cue": "menee → menevät (spoken 3sg verb with plural subject)",
       "voice": "M",
       "has_reduction": true,
+      "show_standard": true,
+      "level": "C1",
       "audio": "audio/v18.mp3",
       "slow_audio": "audio/v18_slow.mp3"
     },
@@ -358,6 +394,8 @@ window.MEDIA_NOTES_DATA = {
       "ipa_cue": "lupas → lupasi (dropped final -i in past tense)",
       "voice": "M",
       "has_reduction": true,
+      "show_standard": true,
+      "level": "B2",
       "audio": "audio/v19.mp3",
       "slow_audio": "audio/v19_slow.mp3"
     },
@@ -375,6 +413,8 @@ window.MEDIA_NOTES_DATA = {
       "ipa_cue": "me ollaan → me olemme · tän → tämän · GEN + suhteen ('regarding')",
       "voice": "F",
       "has_reduction": true,
+      "show_standard": true,
+      "level": "B2",
       "audio": "audio/v20.mp3",
       "slow_audio": "audio/v20_slow.mp3"
     },
@@ -392,6 +432,8 @@ window.MEDIA_NOTES_DATA = {
       "ipa_cue": "oliks sustakin → oliko sinustakin · nopeesti → nopeasti · vaihto → vaihtoi",
       "voice": "M",
       "has_reduction": true,
+      "show_standard": true,
+      "level": "B1",
       "audio": "audio/v21.mp3",
       "slow_audio": "audio/v21_slow.mp3"
     },
@@ -409,6 +451,8 @@ window.MEDIA_NOTES_DATA = {
       "ipa_cue": "saanks mä kysyy → saanko minä kysyä · työ + -kse- + -si = 'as your work'",
       "voice": "F",
       "has_reduction": true,
+      "show_standard": true,
+      "level": "B2",
       "audio": "audio/v22.mp3",
       "slow_audio": "audio/v22_slow.mp3"
     },
@@ -426,6 +470,8 @@ window.MEDIA_NOTES_DATA = {
       "ipa_cue": "voiks sä jeesaa mua → voitko sinä auttaa minua · kaa → kanssa",
       "voice": "M",
       "has_reduction": true,
+      "show_standard": true,
+      "level": "B2",
       "audio": "audio/v23.mp3",
       "slow_audio": "audio/v23_slow.mp3"
     },
@@ -443,6 +489,8 @@ window.MEDIA_NOTES_DATA = {
       "ipa_cue": "palaa → palavat · pääsee (zero-person 'one gets into...')",
       "voice": "F",
       "has_reduction": true,
+      "show_standard": true,
+      "level": "B2",
       "audio": "audio/v24.mp3",
       "slow_audio": "audio/v24_slow.mp3"
     },
@@ -460,6 +508,8 @@ window.MEDIA_NOTES_DATA = {
       "ipa_cue": "mut → mutta · valo ('light') → valaista ('illuminate') → valaistus",
       "voice": "F",
       "has_reduction": true,
+      "show_standard": true,
+      "level": "B2",
       "audio": "audio/v25.mp3",
       "slow_audio": "audio/v25_slow.mp3"
     },
@@ -477,6 +527,8 @@ window.MEDIA_NOTES_DATA = {
       "ipa_cue": "oikeen → oikein · oikeelta → oikealta · mättää = olla vikana",
       "voice": "M",
       "has_reduction": true,
+      "show_standard": true,
+      "level": "B2",
       "audio": "audio/v26.mp3",
       "slow_audio": "audio/v26_slow.mp3"
     },
@@ -494,6 +546,8 @@ window.MEDIA_NOTES_DATA = {
       "ipa_cue": "mistäköhän (elative + -kö- + -hän: 'I wonder from what') · just → juuri",
       "voice": "F",
       "has_reduction": true,
+      "show_standard": true,
+      "level": "B1",
       "audio": "audio/v27.mp3",
       "slow_audio": "audio/v27_slow.mp3"
     },
@@ -511,6 +565,8 @@ window.MEDIA_NOTES_DATA = {
       "ipa_cue": "kerta ('time/instance') + kaikkiaan ('in total') · nousta seisomaan ('stand up')",
       "voice": "M",
       "has_reduction": false,
+      "show_standard": false,
+      "level": "B2",
       "audio": "audio/v28.mp3",
       "slow_audio": "audio/v28_slow.mp3"
     },
@@ -528,6 +584,8 @@ window.MEDIA_NOTES_DATA = {
       "ipa_cue": "sano → sanoivat · et se → että hän · -is slang noun pattern",
       "voice": "F",
       "has_reduction": true,
+      "show_standard": true,
+      "level": "C1",
       "audio": "audio/v29.mp3",
       "slow_audio": "audio/v29_slow.mp3"
     },
@@ -545,6 +603,8 @@ window.MEDIA_NOTES_DATA = {
       "ipa_cue": "kuuluu → kuuluvat · vuoks → vuoksi · vaikkei ne olis → vaikka he eivät olisi",
       "voice": "M",
       "has_reduction": true,
+      "show_standard": true,
+      "level": "B2",
       "audio": "audio/v30.mp3",
       "slow_audio": "audio/v30_slow.mp3"
     },
@@ -562,6 +622,8 @@ window.MEDIA_NOTES_DATA = {
       "ipa_cue": "vaikee → vaikea · tykkääks → pitävätkö · ysäri = 'the 90s'",
       "voice": "F",
       "has_reduction": true,
+      "show_standard": true,
+      "level": "B2",
       "audio": "audio/v31.mp3",
       "slow_audio": "audio/v31_slow.mp3"
     },
@@ -579,6 +641,8 @@ window.MEDIA_NOTES_DATA = {
       "ipa_cue": "seurakunta ('parish') · ajankohtasia → ajankohtaisia (dropped -i-)",
       "voice": "M",
       "has_reduction": true,
+      "show_standard": true,
+      "level": "B2",
       "audio": "audio/v32.mp3",
       "slow_audio": "audio/v32_slow.mp3"
     },
@@ -596,6 +660,8 @@ window.MEDIA_NOTES_DATA = {
       "ipa_cue": "huomasit sä → huomasitko sinä · kansi → kannessa (ns → nn, inessive = 'on the cover')",
       "voice": "F",
       "has_reduction": true,
+      "show_standard": true,
+      "level": "B1",
       "audio": "audio/v33.mp3",
       "slow_audio": "audio/v33_slow.mp3"
     },
@@ -613,6 +679,8 @@ window.MEDIA_NOTES_DATA = {
       "ipa_cue": "uskonto ('religion') → uskonnollinen (nt → nn gradation)",
       "voice": "M",
       "has_reduction": true,
+      "show_standard": true,
+      "level": "B1",
       "audio": "audio/v34.mp3",
       "slow_audio": "audio/v34_slow.mp3"
     },
@@ -630,6 +698,8 @@ window.MEDIA_NOTES_DATA = {
       "ipa_cue": "biisi (slang 'song/track') · jäädä päähän pyörimään ('get stuck in your head')",
       "voice": "F",
       "has_reduction": true,
+      "show_standard": true,
+      "level": "B1",
       "audio": "audio/v35.mp3",
       "slow_audio": "audio/v35_slow.mp3"
     },
@@ -647,6 +717,8 @@ window.MEDIA_NOTES_DATA = {
       "ipa_cue": "tän → tämän · musa → musiikki · kohallaan → kohdallaan (dropped -d-)",
       "voice": "F",
       "has_reduction": true,
+      "show_standard": true,
+      "level": "B2",
       "audio": "audio/v36.mp3",
       "slow_audio": "audio/v36_slow.mp3"
     },
@@ -664,6 +736,8 @@ window.MEDIA_NOTES_DATA = {
       "ipa_cue": "käytäntö → käytännössä (nt → nn) · vaan → vain",
       "voice": "M",
       "has_reduction": true,
+      "show_standard": true,
+      "level": "B2",
       "audio": "audio/v37.mp3",
       "slow_audio": "audio/v37_slow.mp3"
     },
@@ -681,6 +755,8 @@ window.MEDIA_NOTES_DATA = {
       "ipa_cue": "pohtia ('to ponder/reflect') · GEN + mukaan ('according to')",
       "voice": "M",
       "has_reduction": false,
+      "show_standard": false,
+      "level": "B2",
       "audio": "audio/v38.mp3",
       "slow_audio": "audio/v38_slow.mp3"
     },
@@ -698,6 +774,8 @@ window.MEDIA_NOTES_DATA = {
       "ipa_cue": "onks → onko · mielipide (mieli 'mind' + pide 'hold') + kysymys",
       "voice": "F",
       "has_reduction": true,
+      "show_standard": true,
+      "level": "C1",
       "audio": "audio/v39.mp3",
       "slow_audio": "audio/v39_slow.mp3"
     },
@@ -715,6 +793,8 @@ window.MEDIA_NOTES_DATA = {
       "ipa_cue": "keneen (illative of kuka) · ratikka (Helsinki slang 'tram') → raitiovaunu",
       "voice": "F",
       "has_reduction": true,
+      "show_standard": true,
+      "level": "B1",
       "audio": "audio/v40.mp3",
       "slow_audio": "audio/v40_slow.mp3"
     },
@@ -732,6 +812,8 @@ window.MEDIA_NOTES_DATA = {
       "ipa_cue": "mitäs sulle → mitä sinulle · vaan → vain",
       "voice": "M",
       "has_reduction": true,
+      "show_standard": true,
+      "level": "B2",
       "audio": "audio/v41.mp3",
       "slow_audio": "audio/v41_slow.mp3"
     },
@@ -749,6 +831,8 @@ window.MEDIA_NOTES_DATA = {
       "ipa_cue": "multa → minulta (ablative) · tarkotit → tarkoitit · tolla → tuolla",
       "voice": "F",
       "has_reduction": true,
+      "show_standard": true,
+      "level": "B2",
       "audio": "audio/v42.mp3",
       "slow_audio": "audio/v42_slow.mp3"
     },
@@ -766,6 +850,8 @@ window.MEDIA_NOTES_DATA = {
       "ipa_cue": "mulla → minulla · vasta ('not until / only at')",
       "voice": "M",
       "has_reduction": true,
+      "show_standard": true,
+      "level": "B2",
       "audio": "audio/v43.mp3",
       "slow_audio": "audio/v43_slow.mp3"
     },
@@ -783,6 +869,8 @@ window.MEDIA_NOTES_DATA = {
       "ipa_cue": "tää → tämä · pitää → pitävät · tyhjillään ('standing empty')",
       "voice": "F",
       "has_reduction": true,
+      "show_standard": true,
+      "level": "B2",
       "audio": "audio/v44.mp3",
       "slow_audio": "audio/v44_slow.mp3"
     },
@@ -800,6 +888,8 @@ window.MEDIA_NOTES_DATA = {
       "ipa_cue": "mul → minulla (adessive) · ettei = että + ei · miellyttää ('to please')",
       "voice": "M",
       "has_reduction": true,
+      "show_standard": true,
+      "level": "B2",
       "audio": "audio/v45.mp3",
       "slow_audio": "audio/v45_slow.mp3"
     },
@@ -817,6 +907,8 @@ window.MEDIA_NOTES_DATA = {
       "ipa_cue": "me roudattiin → me raahasimme · kamat (colloq.) → tavarat · d → t: roudata → roudattu",
       "voice": "M",
       "has_reduction": true,
+      "show_standard": true,
+      "level": "B2",
       "audio": "audio/v46.mp3",
       "slow_audio": "audio/v46_slow.mp3"
     }
@@ -835,6 +927,7 @@ window.MEDIA_NOTES_DATA = {
           "standard": "Kiireen takia jäi lounas syömättä, joten nyt on aivan järjetön nälkä.",
           "english": "Because of the rush lunch went uneaten, so now I'm insanely hungry.",
           "voice": "F",
+          "show_standard": true,
           "audio": "audio/g01_e1.mp3",
           "slow_audio": "audio/g01_e1_slow.mp3"
         },
@@ -845,6 +938,7 @@ window.MEDIA_NOTES_DATA = {
           "standard": "Olisi varmaan viisainta olla sanomatta yhtään mitään tässä tilanteessa.",
           "english": "It'd probably be wisest to refrain from saying anything at all in this situation.",
           "voice": "M",
+          "show_standard": true,
           "audio": "audio/g01_e2.mp3",
           "slow_audio": "audio/g01_e2_slow.mp3"
         },
@@ -855,10 +949,12 @@ window.MEDIA_NOTES_DATA = {
           "standard": "Hän lähti kokouksesta sanomatta hei ja unohti kannettavansa pöydälle.",
           "english": "They left the meeting without saying goodbye and forgot their laptop on the table.",
           "voice": "F",
+          "show_standard": true,
           "audio": "audio/g01_e3.mp3",
           "slow_audio": "audio/g01_e3_slow.mp3"
         }
-      ]
+      ],
+      "level": "B2"
     },
     {
       "id": "g02",
@@ -873,6 +969,7 @@ window.MEDIA_NOTES_DATA = {
           "standard": "Minä olen koko päivän miettinyt, mistä tuo outo ääni tulee.",
           "english": "I've been wondering all day where that strange noise is coming from.",
           "voice": "F",
+          "show_standard": true,
           "audio": "audio/g02_e1.mp3",
           "slow_audio": "audio/g02_e1_slow.mp3"
         },
@@ -883,6 +980,7 @@ window.MEDIA_NOTES_DATA = {
           "standard": "Katsotaan ensin, mikä elokuva siellä teatterissa edes pyörii.",
           "english": "Let's check first what movie is even playing at that theater.",
           "voice": "M",
+          "show_standard": true,
           "audio": "audio/g02_e2.mp3",
           "slow_audio": "audio/g02_e2_slow.mp3"
         },
@@ -893,15 +991,17 @@ window.MEDIA_NOTES_DATA = {
           "standard": "Ystävä lähetti heti viestin: \"Tule tänne heti, et usko tätä.\"",
           "english": "My friend immediately texted, like, \"get over here right now, you won't believe this.\"",
           "voice": "F",
+          "show_standard": true,
           "audio": "audio/g02_e3.mp3",
           "slow_audio": "audio/g02_e3_slow.mp3"
         }
-      ]
+      ],
+      "level": "B1"
     },
     {
       "id": "g03",
       "title": "Type 1 Verb Vowel Assimilation (-ua → -uu, -ea → -ee, -oa → -oo)",
-      "summary": "Whenever a Type 1 verb infinitive or 3rd-person singular ends in a vowel + -a/-ä, Helsinki speech smoothly merges them into a long vowel: kutsua → kutsuu, pysyä → pysyy, johtua → johtuu, puhua → puhuu, erota/eroaa → eroo.",
+      "summary": "Whenever a Type 1 (or Type 4) verb infinitive or 3rd-person singular ends in a vowel + -a/-ä, Helsinki speech smoothly merges them into a long vowel: kutsua → kutsuu, pysyä → pysyy, johtua → johtuu, puhua → puhuu, erota/eroaa → eroo.",
       "tip": "Context tells you immediately whether 'puhuu' means 'to speak' (en haluu puhuu) or 'speaks' (se puhuu) — both sound identical in casual speech!",
       "examples": [
         {
@@ -911,6 +1011,7 @@ window.MEDIA_NOTES_DATA = {
           "standard": "Minä en oikeasti halua puhua työasioista enää perjantai-iltana.",
           "english": "I honestly don't want to talk about work matters anymore on a Friday night.",
           "voice": "M",
+          "show_standard": true,
           "audio": "audio/g03_e1.mp3",
           "slow_audio": "audio/g03_e1_slow.mp3"
         },
@@ -921,6 +1022,7 @@ window.MEDIA_NOTES_DATA = {
           "standard": "On vaikea pysyä hereillä, ja se saattaa johtua tästä pimeydestä.",
           "english": "It's hard to stay awake, and it might be due to this darkness.",
           "voice": "F",
+          "show_standard": true,
           "audio": "audio/g03_e2.mp3",
           "slow_audio": "audio/g03_e2_slow.mp3"
         },
@@ -931,10 +1033,12 @@ window.MEDIA_NOTES_DATA = {
           "standard": "Miten nämä kaksi kahvipapua oikein eroavat toisistaan?",
           "english": "How do these two coffee beans actually differ from each other?",
           "voice": "M",
+          "show_standard": true,
           "audio": "audio/g03_e3.mp3",
           "slow_audio": "audio/g03_e3_slow.mp3"
         }
-      ]
+      ],
+      "level": "B1"
     },
     {
       "id": "g04",
@@ -949,6 +1053,7 @@ window.MEDIA_NOTES_DATA = {
           "standard": "Kaikki hyvät paikat menevät aina jo viisi minuuttia ennen alkua.",
           "english": "All the good seats always go five minutes before the start.",
           "voice": "F",
+          "show_standard": true,
           "audio": "audio/g04_e1.mp3",
           "slow_audio": "audio/g04_e1_slow.mp3"
         },
@@ -959,6 +1064,7 @@ window.MEDIA_NOTES_DATA = {
           "standard": "Minun puhelimeni jäi sinun laukkuusi, kun lähdimme kiireessä asemalle.",
           "english": "My phone stayed in your bag when we rushed off to the station.",
           "voice": "M",
+          "show_standard": true,
           "audio": "audio/g04_e2.mp3",
           "slow_audio": "audio/g04_e2_slow.mp3"
         },
@@ -969,10 +1075,12 @@ window.MEDIA_NOTES_DATA = {
           "standard": "Meidän naapurimme järjestivät kesällä aivan huikeat pihajuhlat.",
           "english": "Our neighbors threw an awesome courtyard party in the summer.",
           "voice": "F",
+          "show_standard": true,
           "audio": "audio/g04_e3.mp3",
           "slow_audio": "audio/g04_e3_slow.mp3"
         }
-      ]
+      ],
+      "level": "B1"
     },
     {
       "id": "g05",
@@ -987,6 +1095,7 @@ window.MEDIA_NOTES_DATA = {
           "standard": "Minulla kesti varmaan puoli tuntia löytää oikea sisäänkäynti tähän rakennukseen.",
           "english": "It took me probably half an hour to find the right entrance to this building.",
           "voice": "M",
+          "show_standard": true,
           "audio": "audio/g05_e1.mp3",
           "slow_audio": "audio/g05_e1_slow.mp3"
         },
@@ -997,6 +1106,7 @@ window.MEDIA_NOTES_DATA = {
           "standard": "En tiennytkään, että sinun siskosi suomentaa romaaneja työkseen!",
           "english": "I didn't even know your sister translates novels into Finnish for a living!",
           "voice": "F",
+          "show_standard": true,
           "audio": "audio/g05_e2.mp3",
           "slow_audio": "audio/g05_e2_slow.mp3"
         },
@@ -1007,10 +1117,12 @@ window.MEDIA_NOTES_DATA = {
           "standard": "Meillä meni koko iltapäivä koota yksi ainoa kirjahylly.",
           "english": "It took us the whole afternoon to assemble one single bookshelf.",
           "voice": "M",
+          "show_standard": true,
           "audio": "audio/g05_e3.mp3",
           "slow_audio": "audio/g05_e3_slow.mp3"
         }
-      ]
+      ],
+      "level": "B2"
     },
     {
       "id": "g06",
@@ -1025,6 +1137,7 @@ window.MEDIA_NOTES_DATA = {
           "standard": "Toimiiko täällä wifi, vai olisiko parempi jakaa netti puhelimesta?",
           "english": "Does the Wi-Fi work here, or would it be better to hotspot from a phone?",
           "voice": "F",
+          "show_standard": true,
           "audio": "audio/g06_e1.mp3",
           "slow_audio": "audio/g06_e1_slow.mp3"
         },
@@ -1035,6 +1148,7 @@ window.MEDIA_NOTES_DATA = {
           "standard": "Voithan sinä jättää pyörän meidän sisäpihallemme yöksi, jos alkaa sataa.",
           "english": "You can always leave your bike in our courtyard overnight if it starts raining.",
           "voice": "M",
+          "show_standard": true,
           "audio": "audio/g06_e2.mp3",
           "slow_audio": "audio/g06_e2_slow.mp3"
         },
@@ -1045,10 +1159,12 @@ window.MEDIA_NOTES_DATA = {
           "standard": "Eihän me voida perua koko matkaa pelkän pienen sateen takia!",
           "english": "Surely we can't cancel the whole trip just because of a little rain!",
           "voice": "F",
+          "show_standard": true,
           "audio": "audio/g06_e3.mp3",
           "slow_audio": "audio/g06_e3_slow.mp3"
         }
-      ]
+      ],
+      "level": "B1"
     },
     {
       "id": "g07",
@@ -1063,16 +1179,18 @@ window.MEDIA_NOTES_DATA = {
           "standard": "Älä julkaise tuota kuvaa vielä, ja jos julkaiset, niin älä ainakaan merkitse minua!",
           "english": "Don't post that photo yet, and if you do, at least don't tag me!",
           "voice": "F",
+          "show_standard": true,
           "audio": "audio/g07_e1.mp3",
           "slow_audio": "audio/g07_e1_slow.mp3"
         },
         {
           "id": "g07_e2",
-          "note": "bailata + 3rd inf. inessive (-massa)",
+          "note": "bailata + 3rd inf. illative (-maan)",
           "spoken": "En jaksa enää lähtee mihinkään yökerhoon bailaamaan kahteen asti.",
           "standard": "En jaksa enää lähteä mihinkään yökerhoon juhlimaan kello kahteen asti.",
           "english": "I don't have the energy anymore to go out clubbing until two in the morning.",
           "voice": "M",
+          "show_standard": true,
           "audio": "audio/g07_e2.mp3",
           "slow_audio": "audio/g07_e2_slow.mp3"
         },
@@ -1083,10 +1201,12 @@ window.MEDIA_NOTES_DATA = {
           "standard": "Meidän harrastajateatterimme harjoittelee uutta näytelmää kolme kertaa viikossa.",
           "english": "Our amateur theater group rehearses the new play three times a week.",
           "voice": "F",
+          "show_standard": true,
           "audio": "audio/g07_e3.mp3",
           "slow_audio": "audio/g07_e3_slow.mp3"
         }
-      ]
+      ],
+      "level": "B1"
     }
   ],
   "cultural": [
@@ -1304,35 +1424,37 @@ window.MEDIA_NOTES_DATA = {
   "ear_drills": [
     {
       "id": "ear01",
-      "question": "Listen closely — what is the speaker suggesting to their friend?",
+      "question": "What does the speaker suggest to the other person?",
       "spoken": "Hei, pitäskö sun ottaa vähän iisimmin ja jättää työt hetkeks?",
       "standard": "Hei, pitäisikö sinun ottaa vähän rennommin ja jättää työt hetkeksi?",
       "english": "Hey, shouldn't you take it a bit easier and leave work aside for a moment?",
       "options": [
         "Start a second job right away",
-        "Take it a bit easier and step away from work for a moment",
-        "Finish all the work before leaving"
+        "Take a short break from their work",
+        "Finish the work before leaving"
       ],
       "correct": 1,
       "explain": "'pitäskö sun' = pitäisikö sinun, 'ottaa iisimmin' = ottaa rennommin ('take it easier'), and 'hetkeks' = hetkeksi.",
       "voice": "M",
+      "show_standard": true,
       "audio": "audio/ear01.mp3",
       "slow_audio": "audio/ear01_slow.mp3"
     },
     {
       "id": "ear02",
-      "question": "What happened to the coffee in this sentence?",
+      "question": "What does the speaker say happened?",
       "spoken": "Kiireen takia jäi aamukahvi ihan kokonaan juomatta.",
       "standard": "Kiireen takia jäi aamukahvi aivan kokonaan juomatta.",
       "english": "Because of the rush, morning coffee went completely undrunk.",
       "options": [
         "They spilled coffee on their shirt",
-        "They never got to drink their morning coffee at all",
-        "They drank two cups of coffee in a rush"
+        "They skipped their morning coffee",
+        "They drank two cups of coffee fast"
       ],
       "correct": 1,
       "explain": "'jäädä + -matta' ('jäi juomatta') means something ended up left undone / never happened.",
       "voice": "F",
+      "show_standard": false,
       "audio": "audio/ear02.mp3",
       "slow_audio": "audio/ear02_slow.mp3"
     },
@@ -1343,13 +1465,14 @@ window.MEDIA_NOTES_DATA = {
       "standard": "Hei, saanko minä kysyä, mitä sinä oikeastaan teet työksesi?",
       "english": "Hey, may I ask what you actually do for a living?",
       "options": [
-        "Where the other person lives",
-        "What the other person does for a living",
-        "When the other person finishes work today"
+        "Where the other person lives now",
+        "What the other person does for work",
+        "When the other person finishes today"
       ],
       "correct": 1,
       "explain": "'saanks mä kysyy' = saanko minä kysyä, and 'tehdä työkseen' (translative + -si) means 'to do for a living'.",
       "voice": "F",
+      "show_standard": true,
       "audio": "audio/ear03.mp3",
       "slow_audio": "audio/ear03_slow.mp3"
     },
@@ -1360,47 +1483,50 @@ window.MEDIA_NOTES_DATA = {
       "standard": "Voitko sinä auttaa minua minuutin, kun en yllä tuonne ylähyllylle?",
       "english": "Could you help me out for a minute since I can't reach that top shelf?",
       "options": [
-        "For a minute of help reaching the top shelf",
-        "To borrow a chair from another room",
-        "To wait outside for a minute"
+        "Help reaching the top shelf",
+        "A chair from the next room",
+        "Someone to wait outside"
       ],
       "correct": 0,
       "explain": "'voiks sä jeesaa mua' = voitko sinä auttaa minua (jeesata is ubiquitous Helsinki slang for 'to help').",
       "voice": "M",
+      "show_standard": true,
       "audio": "audio/ear04.mp3",
       "slow_audio": "audio/ear04_slow.mp3"
     },
     {
       "id": "ear05",
-      "question": "What is the speaker saying went over their head?",
+      "question": "What is the speaker saying?",
       "spoken": "Sori, multa meni ihan täysin ohi, et mihin aikaan me sovittiin tapaaminen.",
       "standard": "Anteeksi, minulta meni aivan täysin ohi, mihin aikaan me sovimme tapaamisen.",
       "english": "Sorry, what time we agreed to meet went completely over my head.",
       "options": [
-        "They arrived early to the meeting",
-        "They completely missed what time they agreed to meet",
-        "They want to cancel the meeting entirely"
+        "They arrived too early for the meeting",
+        "They missed what time the meeting is",
+        "They want to cancel the meeting today"
       ],
       "correct": 1,
       "explain": "'multa meni ohi' (ablative + mennä ohi) means 'I completely missed it / it went over my head', followed by colloquial 'et mihin aikaan'.",
       "voice": "F",
+      "show_standard": true,
       "audio": "audio/ear05.mp3",
       "slow_audio": "audio/ear05_slow.mp3"
     },
     {
       "id": "ear06",
-      "question": "How does the speaker feel about the new café?",
+      "question": "What does the speaker think of the place?",
       "spoken": "Tän uuden kahvilan valaistus ja musa on kerrankin ihan kohallaan.",
       "standard": "Tämän uuden kahvilan valaistus ja musiikki ovat kerrankin täysin kohdallaan.",
       "english": "This new café's lighting and music are totally on point for once.",
       "options": [
-        "Both the lighting and music are finally spot-on",
-        "The lighting is fine, but the music is too loud",
-        "They haven't visited the new café yet"
+        "The lighting and music are spot-on",
+        "The food and service are excellent",
+        "The prices and menu are reasonable"
       ],
       "correct": 0,
       "explain": "'valaistus' = lighting, 'musa' = musiikki, and 'olla kohallaan' (kohdallaan) = 'to be right / spot-on'.",
       "voice": "F",
+      "show_standard": true,
       "audio": "audio/ear06.mp3",
       "slow_audio": "audio/ear06_slow.mp3"
     },
@@ -1412,63 +1538,67 @@ window.MEDIA_NOTES_DATA = {
       "english": "It genuinely took me many months to figure out what's wrong with this system.",
       "options": [
         "Building a brand-new system from scratch",
-        "Realizing what was wrong with the system",
-        "Learning how to shut down the system"
+        "Figuring out what was wrong with the system",
+        "Learning how to shut the whole system down"
       ],
       "correct": 1,
       "explain": "'mul kesti ... tajuta' = adessive experiencer ('it took me ... to realize'), and 'mikä mättää' = 'what's wrong / off'.",
       "voice": "M",
+      "show_standard": true,
       "audio": "audio/ear07.mp3",
       "slow_audio": "audio/ear07_slow.mp3"
     },
     {
       "id": "ear08",
-      "question": "What is the speaker's point about the trash?",
+      "question": "What is the speaker reminding the other person to do?",
       "spoken": "Muista laittaa kahvinporot biojätteeseen eikä tohon sekajätteeseen.",
       "standard": "Muista laittaa kahvinporot biojätteeseen eikä tuohon sekajätteeseen.",
       "english": "Remember to put the coffee grounds in the organic waste and not in that mixed trash.",
       "options": [
-        "Throw coffee grounds in mixed trash",
-        "Put coffee grounds in organic waste rather than mixed trash",
-        "Rinse the coffee pot before leaving"
+        "Put the coffee grounds in the mixed waste",
+        "Put the coffee grounds in the organic waste",
+        "Put the used filters in the paper recycling"
       ],
       "correct": 1,
       "explain": "'biojäte' = organic/compostable waste, 'sekajäte' = mixed/residual waste, 'tohon' = tuohon.",
       "voice": "F",
+      "show_standard": true,
       "audio": "audio/ear08.mp3",
       "slow_audio": "audio/ear08_slow.mp3"
     },
     {
       "id": "ear09",
-      "question": "What happened to the band's equipment?",
+      "question": "What happened?",
       "spoken": "Me jouduttiin roudaa kaikki vahvistimet portaita ylös ilman hissiä.",
       "standard": "Me jouduimme raahaamaan kaikki vahvistimet portaita ylös ilman hissiä.",
       "english": "We had to haul all the amplifiers up the stairs without an elevator.",
       "options": [
-        "They took the freight elevator with the amps",
-        "They had to lug all the amplifiers up the stairs without an elevator",
+        "They took the amplifiers up in the elevator",
+        "They had to carry the amplifiers upstairs",
         "They left the amplifiers in the van overnight"
       ],
       "correct": 1,
       "explain": "'me jouduttiin roudaa' = 1pl passive + short 3rd infinitive of 'roudata' ('to haul/lug', standard raahata).",
       "voice": "M",
+      "show_standard": true,
       "audio": "audio/ear09.mp3",
       "slow_audio": "audio/ear09_slow.mp3"
     },
     {
       "id": "ear10",
-      "question": "Why does the speaker feel slightly sheepish?",
+      "question": "What does the speaker say about the song?",
       "spoken": "Mä opettelin sen laulun sanat ulkoa, mut en mä oikeestaan ees tiedä mitä ne tarkottaa.",
       "standard": "Minä opettelin sen laulun sanat ulkoa, mutta en minä oikeastaan edes tiedä, mitä ne tarkoittavat.",
       "english": "I memorized the lyrics to that song by heart, yet I don't actually even know what they mean.",
       "options": [
-        "They forgot the lyrics halfway through",
-        "They memorized the song's lyrics without knowing what they mean",
-        "They wrote the lyrics themselves in another language"
+        "They forgot the lyrics halfway through singing it",
+        "They know the lyrics by heart but not their meaning",
+        "They understand the lyrics but can't recall them"
       ],
       "correct": 1,
       "explain": "'opetella ulkoa' = 'to memorize by heart'; 'en ees tiedä' = en edes tiedä; 'tarkottaa' = tarkoittavat.",
       "voice": "F",
+      "show_standard": true,
       "audio": "audio/ear10.mp3",
       "slow_audio": "audio/ear10_slow.mp3"
     }
@@ -1482,6 +1612,7 @@ window.MEDIA_NOTES_DATA = {
       "model_standard": "Hei, pitäisikö sinun ottaa vähän rennommin ja käydä esimerkiksi pienellä kävelyllä?",
       "english": "Hey, shouldn't you take it a bit easier and maybe go for a short walk?",
       "voice": "M",
+      "show_standard": true,
       "audio": "audio/sit01.mp3",
       "slow_audio": "audio/sit01_slow.mp3"
     },
@@ -1493,6 +1624,7 @@ window.MEDIA_NOTES_DATA = {
       "model_standard": "Tuota, saanko minä kysyä, mitä sinä oikeastaan teet työksesi?",
       "english": "So, may I ask what you actually do for a living?",
       "voice": "F",
+      "show_standard": true,
       "audio": "audio/sit02.mp3",
       "slow_audio": "audio/sit02_slow.mp3"
     },
@@ -1504,6 +1636,7 @@ window.MEDIA_NOTES_DATA = {
       "model_standard": "Ei siinä mitään, kunhan nyt sanoin — tee aivan niin kuin sinusta parhaalta tuntuu.",
       "english": "No big deal, I was just saying — do whatever feels best to you.",
       "voice": "M",
+      "show_standard": true,
       "audio": "audio/sit03.mp3",
       "slow_audio": "audio/sit03_slow.mp3"
     },
@@ -1515,6 +1648,7 @@ window.MEDIA_NOTES_DATA = {
       "model_standard": "Hei, voitko sinä auttaa minua hetken ja kantaa nämä kauppakassit ylös?",
       "english": "Hey, could you help me out for a second and haul these grocery bags upstairs?",
       "voice": "F",
+      "show_standard": true,
       "audio": "audio/sit04.mp3",
       "slow_audio": "audio/sit04_slow.mp3"
     },
@@ -1526,6 +1660,7 @@ window.MEDIA_NOTES_DATA = {
       "model_standard": "Anteeksi, minulta meni aivan täysin ohi, että sinä yritit pyytää minua syömään!",
       "english": "Sorry, it went completely over my head that you were trying to invite me out to eat!",
       "voice": "F",
+      "show_standard": true,
       "audio": "audio/sit05.mp3",
       "slow_audio": "audio/sit05_slow.mp3"
     },
@@ -1537,6 +1672,7 @@ window.MEDIA_NOTES_DATA = {
       "model_standard": "No ei mitään erikoista — törmäsin tosin vanhaan luokkatoveriin raitiovaunussa tänään!",
       "english": "Well nothing special — I did bump into an old classmate on the tram today, though!",
       "voice": "M",
+      "show_standard": true,
       "audio": "audio/sit06.mp3",
       "slow_audio": "audio/sit06_slow.mp3"
     },
@@ -1548,6 +1684,7 @@ window.MEDIA_NOTES_DATA = {
       "model_standard": "Täällä ovat kyllä valaistus ja musiikki kerrankin täysin kohdallaan — todella hyvä tunnelma.",
       "english": "The lighting and music in here are totally on point for once — really great vibe.",
       "voice": "F",
+      "show_standard": true,
       "audio": "audio/sit07.mp3",
       "slow_audio": "audio/sit07_slow.mp3"
     },
@@ -1559,6 +1696,7 @@ window.MEDIA_NOTES_DATA = {
       "model_standard": "Minulla kesti hetki tajuta, mikä tässä luonnoksessa oli vikana, mutta nyt se on käytännössä katsoen valmis.",
       "english": "It took me a moment to figure out what was off in this draft, but now it's practically finished.",
       "voice": "M",
+      "show_standard": true,
       "audio": "audio/sit08.mp3",
       "slow_audio": "audio/sit08_slow.mp3"
     }
@@ -1573,6 +1711,8 @@ window.MEDIA_NOTES_DATA = {
       "register": "Colloquial / Neutral",
       "finnish": "Mikä järki siinä palaverissa oikein oli, kun mitään ei päätetty?",
       "standard": "",
+      "show_standard": false,
+      "level": "B2",
       "english": "What was even the point of that meeting when nothing was decided?",
       "ipa_cue": "järki → järkeä (partitive) · siinä palaverissa (inessive: 'in that meeting')",
       "audio": "audio/v01.mp3",
@@ -1587,6 +1727,8 @@ window.MEDIA_NOTES_DATA = {
       "register": "Neutral",
       "finnish": "Anna kaverille vähän suruaikaa eron jälkeen ennen kuin raahaat sen ulos.",
       "standard": "Anna ystävälle vähän suruaikaa eron jälkeen ennen kuin raahaat hänet ulos.",
+      "show_standard": true,
+      "level": "C1",
       "english": "Give your friend a little mourning time after the breakup before you drag them out.",
       "ipa_cue": "raahaat sen → raahaat hänet · eron jälkeen ('after the breakup')",
       "audio": "audio/v02.mp3",
@@ -1601,6 +1743,8 @@ window.MEDIA_NOTES_DATA = {
       "register": "Colloquial",
       "finnish": "Tuoks mä illalliselle pullon hyvää punkkuu vai mieluummin valkkaria?",
       "standard": "Tuonko minä illalliselle pullon hyvää punaviiniä vai mieluummin valkoviiniä?",
+      "show_standard": true,
+      "level": "B2",
       "english": "Should I bring a bottle of good red wine to dinner or rather white wine?",
       "ipa_cue": "tuoks mä → tuonko minä · punkkuu → punkkua (punaviiniä) · kk → k: punkun",
       "audio": "audio/v03.mp3",
@@ -1615,6 +1759,8 @@ window.MEDIA_NOTES_DATA = {
       "register": "Neutral",
       "finnish": "Uuden kirjakaupan avajaisiin tuli melkeen tuplasti enemmän väkeä kuin odotettiin.",
       "standard": "Uuden kirjakaupan avajaisiin tuli melkein kaksi kertaa enemmän väkeä kuin odotettiin.",
+      "show_standard": true,
+      "level": "B2",
       "english": "Almost twice as many people showed up to the new bookstore's opening as expected.",
       "ipa_cue": "avajaiset → avajaisiin (illative pl.) · melkeen → melkein",
       "audio": "audio/v04.mp3",
@@ -1629,6 +1775,8 @@ window.MEDIA_NOTES_DATA = {
       "register": "Neutral",
       "finnish": "Kaupungissa puhutaan nyt hirveesti hidastamisesta ja arjen henkisyydestä.",
       "standard": "Kaupungissa puhutaan nyt hirveästi hidastamisesta ja arjen henkisyydestä.",
+      "show_standard": true,
+      "level": "B2",
       "english": "In the city everyone's talking so much about slowing down and everyday spirituality.",
       "ipa_cue": "hirveesti → hirveästi · henkisyys → henkisyydestä (s → d stem change)",
       "audio": "audio/v05.mp3",
@@ -1643,6 +1791,8 @@ window.MEDIA_NOTES_DATA = {
       "register": "Colloquial / Urban",
       "finnish": "Hei, sä teet liikaa töitä — pitäskö sun ottaa vähän iisimmin tänä viikonloppuna?",
       "standard": "Hei, sinä teet liikaa töitä — pitäisikö sinun ottaa vähän rennommin tänä viikonloppuna?",
+      "show_standard": true,
+      "level": "B2",
       "english": "Hey, you're working too much — shouldn't you take it a little easier this weekend?",
       "ipa_cue": "pitäskö sun → pitäisikö sinun · iisi → iisisti / iisimmin",
       "audio": "audio/v06.mp3",
@@ -1657,6 +1807,8 @@ window.MEDIA_NOTES_DATA = {
       "register": "Neutral / Vivid",
       "finnish": "Tää artikkeli uupumuksesta liippaa kyllä vähän liiankin läheltä omaa arkea.",
       "standard": "Tämä artikkeli uupumuksesta liippaa kyllä vähän liiankin läheltä omaa arkea.",
+      "show_standard": true,
+      "level": "C1",
       "english": "This article about burnout hits a little too close to home for my own daily life.",
       "ipa_cue": "tää → tämä · liipata → liippaa (Type 4) · läheltä (ablative)",
       "audio": "audio/v07.mp3",
@@ -1671,6 +1823,8 @@ window.MEDIA_NOTES_DATA = {
       "register": "Neutral",
       "finnish": "Mun piti peruu hammaslääkäriaika, kun bussi jäi jumiin ruuhkaan.",
       "standard": "Minun piti perua hammaslääkäriaika, kun bussi jäi jumiin ruuhkaan.",
+      "show_standard": true,
+      "level": "B1",
       "english": "I had to cancel my dentist appointment when the bus got stuck in traffic.",
       "ipa_cue": "mun piti peruu → minun piti perua (-ua → -uu assimilation)",
       "audio": "audio/v08.mp3",
@@ -1685,6 +1839,8 @@ window.MEDIA_NOTES_DATA = {
       "register": "Neutral",
       "finnish": "Jos pää tuntuu ihan tukkoselta, kannattaa käydä pikku kävelyllä ulkona.",
       "standard": "Jos pää tuntuu aivan tukkoiselta, kannattaa käydä pienellä kävelyllä ulkona.",
+      "show_standard": true,
+      "level": "B2",
       "english": "If your head feels totally foggy, it's worth going for a short walk outside.",
       "ipa_cue": "tukkoselta → tukkoiselta · käydä + ADE (kävelyllä)",
       "audio": "audio/v09.mp3",
@@ -1699,6 +1855,8 @@ window.MEDIA_NOTES_DATA = {
       "register": "Neutral",
       "finnish": "Toi koko muuttoprojekti kuulostaa kyllä aika stressaavalta.",
       "standard": "Tuo koko muuttoprojekti kuulostaa kyllä aika stressaavalta.",
+      "show_standard": true,
+      "level": "B2",
       "english": "That whole moving project honestly sounds pretty stressful.",
       "ipa_cue": "toi → tuo · kuulostaa -lta ('sounds like')",
       "audio": "audio/v10.mp3",
@@ -1713,6 +1871,8 @@ window.MEDIA_NOTES_DATA = {
       "register": "Neutral",
       "finnish": "Koko joogatunnin paras osa on aina se kymmenen minuutin loppurentoutus.",
       "standard": "",
+      "show_standard": false,
+      "level": "C1",
       "english": "The best part of the whole yoga class is always that ten-minute final relaxation.",
       "ipa_cue": "rentoutus → rentoutukseen (illative) · rentoutua ('to relax')",
       "audio": "audio/v11.mp3",
@@ -1727,6 +1887,8 @@ window.MEDIA_NOTES_DATA = {
       "register": "Colloquial",
       "finnish": "Oli ihan mahtavat bileet eilen, mutta nyt tarviin kyllä litran kahvia.",
       "standard": "Olivat aivan mahtavat juhlat eilen, mutta nyt tarvitsen kyllä litran kahvia.",
+      "show_standard": true,
+      "level": "B2",
       "english": "It was an awesome party yesterday, though now I definitely need a liter of coffee.",
       "ipa_cue": "oli mahtavat bileet (sg. verb with pl. noun) · tarviin → tarvitsen",
       "audio": "audio/v12.mp3",
@@ -1741,6 +1903,8 @@ window.MEDIA_NOTES_DATA = {
       "register": "Neutral / Semi-formal",
       "finnish": "Pitäiskö meidän nähdä ens viikolla vaikka lounaan merkeissä ja päivittää kuulumiset?",
       "standard": "Pitäisikö meidän tavata ensi viikolla vaikkapa lounaan merkeissä ja päivittää kuulumiset?",
+      "show_standard": true,
+      "level": "C1",
       "english": "Should we meet up next week over lunch or something and catch up?",
       "ipa_cue": "pitäiskö → pitäisikö · ens viikolla → ensi viikolla · lounaan (gen. of lounas)",
       "audio": "audio/v13.mp3",
@@ -1755,6 +1919,8 @@ window.MEDIA_NOTES_DATA = {
       "register": "Neutral",
       "finnish": "Mä opettelin koko runon ulkoa esitystä varten, mut lavalla unohtu eka säe.",
       "standard": "Minä opettelin koko runon ulkoa esitystä varten, mutta lavalla unohtui ensimmäinen säe.",
+      "show_standard": true,
+      "level": "B2",
       "english": "I memorized the whole poem by heart for the performance, but on stage I forgot the first line.",
       "ipa_cue": "mä → minä · mut → mutta · unohtu → unohtui · eka → ensimmäinen",
       "audio": "audio/v14.mp3",
@@ -1769,6 +1935,8 @@ window.MEDIA_NOTES_DATA = {
       "register": "Neutral",
       "finnish": "Mummo opetti mulle pienenä iltarukouksen, vaikka me ei muuten käyty kirkossa.",
       "standard": "Isoäiti opetti minulle pienenä iltarukouksen, vaikka me emme muuten käyneet kirkossa.",
+      "show_standard": true,
+      "level": "B2",
       "english": "Grandma taught me a bedtime prayer as a kid, even though we didn't otherwise go to church.",
       "ipa_cue": "mulle → minulle · me ei käyty → me emme käyneet (1pl passive negative)",
       "audio": "audio/v15.mp3",
@@ -1783,6 +1951,8 @@ window.MEDIA_NOTES_DATA = {
       "register": "Neutral / Colloquial",
       "finnish": "Mä en oikeen viittiny huomauttaa sille, että sen paita oli nurinpäin.",
       "standard": "Minä en oikein viitsinyt huomauttaa hänelle, että hänen paitansa oli nurinpäin.",
+      "show_standard": true,
+      "level": "B1",
       "english": "I didn't really feel comfortable pointing out to them that their shirt was inside out.",
       "ipa_cue": "viittiny → viitsinyt · sille → hänelle · nurinpäin ('inside out')",
       "audio": "audio/v16.mp3",
@@ -1797,6 +1967,8 @@ window.MEDIA_NOTES_DATA = {
       "register": "Neutral",
       "finnish": "Muista kattoo ensin, kuuluuks toi pakkaus muoviin vai sekajätteeseen.",
       "standard": "Muista katsoa ensin, kuuluuko tuo pakkaus muoviin vai sekajätteeseen.",
+      "show_standard": true,
+      "level": "C1",
       "english": "Remember to check first whether that package belongs in plastic or mixed waste.",
       "ipa_cue": "kattoo → katsoa · kuuluuks toi → kuuluuko tuo · jäte → jätteeseen",
       "audio": "audio/v17.mp3",
@@ -1811,6 +1983,8 @@ window.MEDIA_NOTES_DATA = {
       "register": "Neutral",
       "finnish": "Kahvinporot ja banaaninkuoret menee meillä suoraan biojätteeseen.",
       "standard": "Kahvinporot ja banaaninkuoret menevät meillä suoraan biojätteeseen.",
+      "show_standard": true,
+      "level": "C1",
       "english": "Coffee grounds and banana peels go straight into the organic waste at our place.",
       "ipa_cue": "menee → menevät (spoken 3sg verb with plural subject)",
       "audio": "audio/v18.mp3",
@@ -1825,6 +1999,8 @@ window.MEDIA_NOTES_DATA = {
       "register": "Colloquial",
       "finnish": "Älä nyt hermostu — kunhan nyt sanoin, että sääennuste lupas sadetta.",
       "standard": "Älä nyt hermostu — kunhan nyt sanoin, että sääennuste lupasi sadetta.",
+      "show_standard": true,
+      "level": "B2",
       "english": "Don't get worked up — I was just saying the weather forecast called for rain.",
       "ipa_cue": "lupas → lupasi (dropped final -i in past tense)",
       "audio": "audio/v19.mp3",
@@ -1839,6 +2015,8 @@ window.MEDIA_NOTES_DATA = {
       "register": "Neutral / Colloquial",
       "finnish": "Me ollaan nyt aika lailla samalla sivulla tän aikataulun suhteen.",
       "standard": "Me olemme nyt aika lailla samalla sivulla tämän aikataulun suhteen.",
+      "show_standard": true,
+      "level": "B2",
       "english": "We're pretty much on the same page regarding this schedule now.",
       "ipa_cue": "me ollaan → me olemme · tän → tämän · GEN + suhteen ('regarding')",
       "audio": "audio/v20.mp3",
@@ -1853,6 +2031,8 @@ window.MEDIA_NOTES_DATA = {
       "register": "Neutral",
       "finnish": "Oliks sustakin vähän kummallista, miten nopeesti se vaihto puheenaihetta?",
       "standard": "Oliko sinustakin vähän kummallista, miten nopeasti hän vaihtoi puheenaihetta?",
+      "show_standard": true,
+      "level": "B1",
       "english": "Did you also think it was a bit odd how quickly they changed the subject?",
       "ipa_cue": "oliks sustakin → oliko sinustakin · nopeesti → nopeasti · vaihto → vaihtoi",
       "audio": "audio/v21.mp3",
@@ -1867,6 +2047,8 @@ window.MEDIA_NOTES_DATA = {
       "register": "Neutral",
       "finnish": "Saanks mä kysyy ihan uteliaisuuttani, mitä sä oikeestaan teet työksesi?",
       "standard": "Saanko minä kysyä aivan uteliaisuuttani, mitä sinä oikeastaan teet työksesi?",
+      "show_standard": true,
+      "level": "B2",
       "english": "May I ask purely out of curiosity what you actually do for a living?",
       "ipa_cue": "saanks mä kysyy → saanko minä kysyä · työ + -kse- + -si = 'as your work'",
       "audio": "audio/v22.mp3",
@@ -1881,6 +2063,8 @@ window.MEDIA_NOTES_DATA = {
       "register": "Helsinki Slang",
       "finnish": "Hei, voiks sä jeesaa mua minuutin näiden painavien laatikoiden kaa?",
       "standard": "Hei, voitko sinä auttaa minua minuutin näiden painavien laatikoiden kanssa?",
+      "show_standard": true,
+      "level": "B2",
       "english": "Hey, could you help me out for a minute with these heavy boxes?",
       "ipa_cue": "voiks sä jeesaa mua → voitko sinä auttaa minua · kaa → kanssa",
       "audio": "audio/v23.mp3",
@@ -1895,6 +2079,8 @@ window.MEDIA_NOTES_DATA = {
       "register": "Neutral",
       "finnish": "Kun ulkona sataa lunta ja kynttilät palaa, pääsee heti joulutunnelmaan.",
       "standard": "Kun ulkona sataa lunta ja kynttilät palavat, pääsee heti joulutunnelmaan.",
+      "show_standard": true,
+      "level": "B2",
       "english": "When it's snowing outside and candles are lit, you immediately get into the holiday mood.",
       "ipa_cue": "palaa → palavat · pääsee (zero-person 'one gets into...')",
       "audio": "audio/v24.mp3",
@@ -1909,6 +2095,8 @@ window.MEDIA_NOTES_DATA = {
       "register": "Neutral",
       "finnish": "Tässä ravintolassa on ihana ruoka, mut valaistus on vähän liian kirkas illalla.",
       "standard": "Tässä ravintolassa on ihana ruoka, mutta valaistus on vähän liian kirkas illalla.",
+      "show_standard": true,
+      "level": "B2",
       "english": "The food in this restaurant is lovely, but the lighting is a bit too bright in the evening.",
       "ipa_cue": "mut → mutta · valo ('light') → valaista ('illuminate') → valaistus",
       "audio": "audio/v25.mp3",
@@ -1923,6 +2111,8 @@ window.MEDIA_NOTES_DATA = {
       "register": "Colloquial",
       "finnish": "Mä en oikeen tiedä, mikä tässä suunnitelmassa mättää, mut joku ei tunnu oikeelta.",
       "standard": "Minä en oikein tiedä, mikä tässä suunnitelmassa on vikana, mutta jokin ei tunnu oikealta.",
+      "show_standard": true,
+      "level": "B2",
       "english": "I don't quite know what's wrong with this plan, but something doesn't feel right.",
       "ipa_cue": "oikeen → oikein · oikeelta → oikealta · mättää = olla vikana",
       "audio": "audio/v26.mp3",
@@ -1937,6 +2127,8 @@ window.MEDIA_NOTES_DATA = {
       "register": "Neutral",
       "finnish": "Mistäköhän se johtuu, että junat on aina myöhässä just maanantaiaamuisin?",
       "standard": "Mistäköhän se johtuu, että junat ovat aina myöhässä juuri maanantaiaamuisin?",
+      "show_standard": true,
+      "level": "B1",
       "english": "I wonder why it is that the trains are always late specifically on Monday mornings?",
       "ipa_cue": "mistäköhän (elative + -kö- + -hän: 'I wonder from what') · just → juuri",
       "audio": "audio/v27.mp3",
@@ -1951,6 +2143,8 @@ window.MEDIA_NOTES_DATA = {
       "register": "Neutral",
       "finnish": "Se esitys oli kerta kaikkiaan niin upea, että koko sali nousi seisomaan.",
       "standard": "",
+      "show_standard": false,
+      "level": "B2",
       "english": "That performance was plain and simple so magnificent that the whole hall stood up.",
       "ipa_cue": "kerta ('time/instance') + kaikkiaan ('in total') · nousta seisomaan ('stand up')",
       "audio": "audio/v28.mp3",
@@ -1965,6 +2159,8 @@ window.MEDIA_NOTES_DATA = {
       "register": "Urban Slang",
       "finnish": "Kuka se uusi naapuri on? Kaverit sano heti, et se on ihan järjetön hottis.",
       "standard": "Kuka se uusi naapuri on? Ystävät sanoivat heti, että hän on todella hyvännäköinen.",
+      "show_standard": true,
+      "level": "C1",
       "english": "Who is that new neighbor? My friends immediately said they're a total hottie.",
       "ipa_cue": "sano → sanoivat · et se → että hän · -is slang noun pattern",
       "audio": "audio/v29.mp3",
@@ -1979,6 +2175,8 @@ window.MEDIA_NOTES_DATA = {
       "register": "Neutral",
       "finnish": "Monet kuuluu Suomessa kirkkoon perinteen vuoks, vaikkei ne olis erityisen uskovaisia.",
       "standard": "Monet kuuluvat Suomessa kirkkoon perinteen vuoksi, vaikka he eivät olisi erityisen uskovaisia.",
+      "show_standard": true,
+      "level": "B2",
       "english": "Many people in Finland belong to the church out of tradition, even if they aren't particularly devout.",
       "ipa_cue": "kuuluu → kuuluvat · vuoks → vuoksi · vaikkei ne olis → vaikka he eivät olisi",
       "audio": "audio/v30.mp3",
@@ -1993,6 +2191,8 @@ window.MEDIA_NOTES_DATA = {
       "register": "Neutral",
       "finnish": "Nykyään on vaikee tietää, tykkääks ihmiset ysärimuodista tosissaan vai ironisesti.",
       "standard": "Nykyään on vaikea tietää, pitävätkö ihmiset 90-luvun muodista tosissaan vai ironisesti.",
+      "show_standard": true,
+      "level": "B2",
       "english": "Nowadays it's hard to tell whether people like 90s fashion earnestly or ironically.",
       "ipa_cue": "vaikee → vaikea · tykkääks → pitävätkö · ysäri = 'the 90s'",
       "audio": "audio/v31.mp3",
@@ -2007,6 +2207,8 @@ window.MEDIA_NOTES_DATA = {
       "register": "Neutral",
       "finnish": "Meidän seurakunnan uusi kirkkoherra pitää todella rentoja ja ajankohtasia puheita.",
       "standard": "Meidän seurakuntamme uusi kirkkoherra pitää todella rentoja ja ajankohtaisia puheita.",
+      "show_standard": true,
+      "level": "B2",
       "english": "Our parish's new vicar gives really down-to-earth and timely talks.",
       "ipa_cue": "seurakunta ('parish') · ajankohtasia → ajankohtaisia (dropped -i-)",
       "audio": "audio/v32.mp3",
@@ -2021,6 +2223,8 @@ window.MEDIA_NOTES_DATA = {
       "register": "Neutral",
       "finnish": "Huomasit sä, et meiän tuttu valokuvaaja oli tän kuun lehden kannessa?",
       "standard": "Huomasitko sinä, että meidän tuttu valokuvaajamme oli tämän kuun lehden kannessa?",
+      "show_standard": true,
+      "level": "B1",
       "english": "Did you notice that the photographer we know was on the cover of this month's magazine?",
       "ipa_cue": "huomasit sä → huomasitko sinä · kansi → kannessa (ns → nn, inessive = 'on the cover')",
       "audio": "audio/v33.mp3",
@@ -2035,6 +2239,8 @@ window.MEDIA_NOTES_DATA = {
       "register": "Neutral",
       "finnish": "Tässä näyttelyssä yhdistyy yllättävällä tavalla uskonnollinen symboliikka ja pop-taide.",
       "standard": "Tässä näyttelyssä yhdistyvät yllättävällä tavalla uskonnollinen symboliikka ja poptaide.",
+      "show_standard": true,
+      "level": "B1",
       "english": "This exhibition combines religious symbolism and pop art in a surprising way.",
       "ipa_cue": "uskonto ('religion') → uskonnollinen (nt → nn gradation)",
       "audio": "audio/v34.mp3",
@@ -2049,6 +2255,8 @@ window.MEDIA_NOTES_DATA = {
       "register": "Neutral",
       "finnish": "Mikä ihmeen biisi tuolla taustalla soi? Se jää heti päähän pyörimään.",
       "standard": "Mikä ihmeen kappale tuolla taustalla soi? Se jää heti päähän pyörimään.",
+      "show_standard": true,
+      "level": "B1",
       "english": "What on earth is that song playing in the background? It instantly gets stuck in your head.",
       "ipa_cue": "biisi (slang 'song/track') · jäädä päähän pyörimään ('get stuck in your head')",
       "audio": "audio/v35.mp3",
@@ -2063,6 +2271,8 @@ window.MEDIA_NOTES_DATA = {
       "register": "Neutral / Colloquial",
       "finnish": "Tän kahvilan fiilis, musa ja pullat on kaikki kerrankin ihan kohallaan.",
       "standard": "Tämän kahvilan tunnelma, musiikki ja pullat ovat kaikki kerrankin täysin kohdallaan.",
+      "show_standard": true,
+      "level": "B2",
       "english": "This café's vibe, music, and pastries are all totally on point for once.",
       "ipa_cue": "tän → tämän · musa → musiikki · kohallaan → kohdallaan (dropped -d-)",
       "audio": "audio/v36.mp3",
@@ -2077,6 +2287,8 @@ window.MEDIA_NOTES_DATA = {
       "register": "Neutral / Analytical",
       "finnish": "Meidän projekti on käytännössä katsoen valmis — enää puuttuu vaan lopputarkistus.",
       "standard": "Meidän projektimme on käytännössä katsoen valmis — enää puuttuu vain lopputarkistus.",
+      "show_standard": true,
+      "level": "B2",
       "english": "Our project is practically speaking finished — only the final check is still missing.",
       "ipa_cue": "käytäntö → käytännössä (nt → nn) · vaan → vain",
       "audio": "audio/v37.mp3",
@@ -2091,6 +2303,8 @@ window.MEDIA_NOTES_DATA = {
       "register": "Neutral",
       "finnish": "Jokainen joutuu välillä pohtimaan, toimiiko oman moraalinsa vai muiden odotusten mukaan.",
       "standard": "",
+      "show_standard": false,
+      "level": "B2",
       "english": "Everyone sometimes has to reflect on whether they act according to their own morals or others' expectations.",
       "ipa_cue": "pohtia ('to ponder/reflect') · GEN + mukaan ('according to')",
       "audio": "audio/v38.mp3",
@@ -2105,6 +2319,8 @@ window.MEDIA_NOTES_DATA = {
       "register": "Neutral",
       "finnish": "Onks paras kahvipaahto faktaa vai ihan puhtaasti mielipidekysymys?",
       "standard": "Onko paras kahvipaahto faktaa vai aivan puhtaasti mielipidekysymys?",
+      "show_standard": true,
+      "level": "C1",
       "english": "Is the best coffee roast a matter of fact or purely a matter of opinion?",
       "ipa_cue": "onks → onko · mielipide (mieli 'mind' + pide 'hold') + kysymys",
       "audio": "audio/v39.mp3",
@@ -2119,6 +2335,8 @@ window.MEDIA_NOTES_DATA = {
       "register": "Neutral",
       "finnish": "Arvaa keneen mä törmäsin eilen ihan sattumalta ratikkapysäkillä!",
       "standard": "Arvaa keneen minä törmäsin eilen aivan sattumalta raitiovaunupysäkillä!",
+      "show_standard": true,
+      "level": "B1",
       "english": "Guess who I bumped into completely by chance at the tram stop yesterday!",
       "ipa_cue": "keneen (illative of kuka) · ratikka (Helsinki slang 'tram') → raitiovaunu",
       "audio": "audio/v40.mp3",
@@ -2133,6 +2351,8 @@ window.MEDIA_NOTES_DATA = {
       "register": "Neutral / Colloquial",
       "finnish": "Mitäs sulle kuuluu? — No ei mitään erikoista, samaa vanhaa arkea vaan.",
       "standard": "Mitä sinulle kuuluu? — No ei mitään erikoista, samaa vanhaa arkea vain.",
+      "show_standard": true,
+      "level": "B2",
       "english": "How's it going with you? — Oh, nothing special, just the same old routine.",
       "ipa_cue": "mitäs sulle → mitä sinulle · vaan → vain",
       "audio": "audio/v41.mp3",
@@ -2147,6 +2367,8 @@ window.MEDIA_NOTES_DATA = {
       "register": "Neutral",
       "finnish": "Sori, multa meni nyt ihan täysin ohi, mitä sä tarkotit tolla vinkillä.",
       "standard": "Anteeksi, minulta meni nyt aivan täysin ohi, mitä sinä tarkoitit tuolla vihjeellä.",
+      "show_standard": true,
+      "level": "B2",
       "english": "Sorry, what you meant with that hint went completely over my head.",
       "ipa_cue": "multa → minulta (ablative) · tarkotit → tarkoitit · tolla → tuolla",
       "audio": "audio/v42.mp3",
@@ -2161,6 +2383,8 @@ window.MEDIA_NOTES_DATA = {
       "register": "Colloquial / Neutral",
       "finnish": "Oli vähän noloa huomata vasta kotiovella, että mulla oli väärä takki päällä.",
       "standard": "Oli vähän noloa huomata vasta kotiovella, että minulla oli väärä takki päällä.",
+      "show_standard": true,
+      "level": "B2",
       "english": "It was a bit embarrassing to realize only at my front door that I had the wrong coat on.",
       "ipa_cue": "mulla → minulla · vasta ('not until / only at')",
       "audio": "audio/v43.mp3",
@@ -2175,6 +2399,8 @@ window.MEDIA_NOTES_DATA = {
       "register": "Neutral",
       "finnish": "Tää työhuone on päivisin tyhjillään, mutta iltakäyttäjät pitää sen elossa.",
       "standard": "Tämä työhuone on päivisin tyhjillään, mutta iltakäyttäjät pitävät sen elossa.",
+      "show_standard": true,
+      "level": "B2",
       "english": "This studio sits empty during the day, but the evening renters keep it alive.",
       "ipa_cue": "tää → tämä · pitää → pitävät · tyhjillään ('standing empty')",
       "audio": "audio/v44.mp3",
@@ -2189,6 +2415,8 @@ window.MEDIA_NOTES_DATA = {
       "register": "Neutral",
       "finnish": "Mul kesti monta vuotta tajuta, ettei kaikkia tarvitse yrittää miellyttää.",
       "standard": "Minulla kesti monta vuotta tajuta, ettei kaikkia tarvitse yrittää miellyttää.",
+      "show_standard": true,
+      "level": "B2",
       "english": "It took me many years to realize that you don't have to try to please everyone.",
       "ipa_cue": "mul → minulla (adessive) · ettei = että + ei · miellyttää ('to please')",
       "audio": "audio/v45.mp3",
@@ -2203,6 +2431,8 @@ window.MEDIA_NOTES_DATA = {
       "register": "Helsinki / Music Slang",
       "finnish": "Me roudattiin kaikki bändin kamat neljänteen kerrokseen ilman hissiä.",
       "standard": "Me raahasimme kaikki yhtyeen tavarat neljänteen kerrokseen ilman hissiä.",
+      "show_standard": true,
+      "level": "B2",
       "english": "We hauled all the band's gear up to the fourth floor without an elevator.",
       "ipa_cue": "me roudattiin → me raahasimme · kamat (colloq.) → tavarat · d → t: roudata → roudattu",
       "audio": "audio/v46.mp3",
@@ -2216,6 +2446,8 @@ window.MEDIA_NOTES_DATA = {
       "register": "jäädä + -matta (never got done)",
       "finnish": "Kiireen takia jäi lounas syömättä, niin nyt on ihan järjetön nälkä.",
       "standard": "Kiireen takia jäi lounas syömättä, joten nyt on aivan järjetön nälkä.",
+      "show_standard": true,
+      "level": "B2",
       "english": "Because of the rush lunch went uneaten, so now I'm insanely hungry.",
       "ipa_cue": "jäädä + -matta (never got done)",
       "audio": "audio/g01_e1.mp3",
@@ -2229,6 +2461,8 @@ window.MEDIA_NOTES_DATA = {
       "register": "olla + -matta (choosing not to)",
       "finnish": "Ois varmaan viisainta olla sanomatta yhtään mitään tässä tilanteessa.",
       "standard": "Olisi varmaan viisainta olla sanomatta yhtään mitään tässä tilanteessa.",
+      "show_standard": true,
+      "level": "B2",
       "english": "It'd probably be wisest to refrain from saying anything at all in this situation.",
       "ipa_cue": "olla + -matta (choosing not to)",
       "audio": "audio/g01_e2.mp3",
@@ -2242,6 +2476,8 @@ window.MEDIA_NOTES_DATA = {
       "register": "without doing X (adverbial)",
       "finnish": "Se lähti kokouksesta sanomatta hei ja unohti läppärinsä pöydälle.",
       "standard": "Hän lähti kokouksesta sanomatta hei ja unohti kannettavansa pöydälle.",
+      "show_standard": true,
+      "level": "B2",
       "english": "They left the meeting without saying goodbye and forgot their laptop on the table.",
       "ipa_cue": "without doing X (adverbial)",
       "audio": "audio/g01_e3.mp3",
@@ -2255,6 +2491,8 @@ window.MEDIA_NOTES_DATA = {
       "register": "että + mistä (indirect question)",
       "finnish": "Mä oon koko päivän miettiny, että mistä toi outo ääni tulee.",
       "standard": "Minä olen koko päivän miettinyt, mistä tuo outo ääni tulee.",
+      "show_standard": true,
+      "level": "B1",
       "english": "I've been wondering all day where that strange noise is coming from.",
       "ipa_cue": "että + mistä (indirect question)",
       "audio": "audio/g02_e1.mp3",
@@ -2268,6 +2506,8 @@ window.MEDIA_NOTES_DATA = {
       "register": "et + mikä (clipped)",
       "finnish": "Katotaan ensin, et mikä elokuva siellä teatterissa ees pyörii.",
       "standard": "Katsotaan ensin, mikä elokuva siellä teatterissa edes pyörii.",
+      "show_standard": true,
+      "level": "B1",
       "english": "Let's check first what movie is even playing at that theater.",
       "ipa_cue": "et + mikä (clipped)",
       "audio": "audio/g02_e2.mp3",
@@ -2281,6 +2521,8 @@ window.MEDIA_NOTES_DATA = {
       "register": "quotative 'että' before speech",
       "finnish": "Kaveri laitto heti viestin, että \"tuu tänne heti, et usko tätä\".",
       "standard": "Ystävä lähetti heti viestin: \"Tule tänne heti, et usko tätä.\"",
+      "show_standard": true,
+      "level": "B1",
       "english": "My friend immediately texted, like, \"get over here right now, you won't believe this.\"",
       "ipa_cue": "quotative 'että' before speech",
       "audio": "audio/g02_e3.mp3",
@@ -2294,6 +2536,8 @@ window.MEDIA_NOTES_DATA = {
       "register": "haluta + puhua → haluu puhuu",
       "finnish": "Mä en oikeesti haluu puhuu työasioista enää perjantai-iltana.",
       "standard": "Minä en oikeasti halua puhua työasioista enää perjantai-iltana.",
+      "show_standard": true,
+      "level": "B1",
       "english": "I honestly don't want to talk about work matters anymore on a Friday night.",
       "ipa_cue": "haluta + puhua → haluu puhuu",
       "audio": "audio/g03_e1.mp3",
@@ -2307,6 +2551,8 @@ window.MEDIA_NOTES_DATA = {
       "register": "pysyä → pysyy · johtua → johtuu",
       "finnish": "On vaikee pysyy hereillä, ja se saattaa johtuu tästä pimeydestä.",
       "standard": "On vaikea pysyä hereillä, ja se saattaa johtua tästä pimeydestä.",
+      "show_standard": true,
+      "level": "B1",
       "english": "It's hard to stay awake, and it might be due to this darkness.",
       "ipa_cue": "pysyä → pysyy · johtua → johtuu",
       "audio": "audio/g03_e2.mp3",
@@ -2320,6 +2566,8 @@ window.MEDIA_NOTES_DATA = {
       "register": "eroaa → eroo · raivoaa → raivoo",
       "finnish": "Miten nää kaks kahvipapuu oikein eroo toisistaan?",
       "standard": "Miten nämä kaksi kahvipapua oikein eroavat toisistaan?",
+      "show_standard": true,
+      "level": "B1",
       "english": "How do these two coffee beans actually differ from each other?",
       "ipa_cue": "eroaa → eroo · raivoaa → raivoo",
       "audio": "audio/g03_e3.mp3",
@@ -2333,6 +2581,8 @@ window.MEDIA_NOTES_DATA = {
       "register": "plural subject + singular verb",
       "finnish": "Kaikki hyvät paikat menee aina jo viis minuuttia ennen alkua.",
       "standard": "Kaikki hyvät paikat menevät aina jo viisi minuuttia ennen alkua.",
+      "show_standard": true,
+      "level": "B1",
       "english": "All the good seats always go five minutes before the start.",
       "ipa_cue": "plural subject + singular verb",
       "audio": "audio/g04_e1.mp3",
@@ -2346,6 +2596,8 @@ window.MEDIA_NOTES_DATA = {
       "register": "dropped -ni / -si possessive suffix",
       "finnish": "Mun puhelin jäi sun laukkuun, kun lähdettiin kiireessä asemalle.",
       "standard": "Minun puhelimeni jäi sinun laukkuusi, kun lähdimme kiireessä asemalle.",
+      "show_standard": true,
+      "level": "B1",
       "english": "My phone stayed in your bag when we rushed off to the station.",
       "ipa_cue": "dropped -ni / -si possessive suffix",
       "audio": "audio/g04_e2.mp3",
@@ -2359,6 +2611,8 @@ window.MEDIA_NOTES_DATA = {
       "register": "meidän + noun without -mme",
       "finnish": "Meidän naapurit järjesti kesällä ihan huikeet pihajuhlat.",
       "standard": "Meidän naapurimme järjestivät kesällä aivan huikeat pihajuhlat.",
+      "show_standard": true,
+      "level": "B1",
       "english": "Our neighbors threw an awesome courtyard party in the summer.",
       "ipa_cue": "meidän + noun without -mme",
       "audio": "audio/g04_e3.mp3",
@@ -2372,6 +2626,8 @@ window.MEDIA_NOTES_DATA = {
       "register": "ADE + kestää + 1st inf.",
       "finnish": "Mul kesti varmaan puoli tuntia löytää oikea sisäänkäynti tähän rakennukseen.",
       "standard": "Minulla kesti varmaan puoli tuntia löytää oikea sisäänkäynti tähän rakennukseen.",
+      "show_standard": true,
+      "level": "B2",
       "english": "It took me probably half an hour to find the right entrance to this building.",
       "ipa_cue": "ADE + kestää + 1st inf.",
       "audio": "audio/g05_e1.mp3",
@@ -2385,6 +2641,8 @@ window.MEDIA_NOTES_DATA = {
       "register": "translative + possessive suffix",
       "finnish": "En tiennytkään, että sun sisko suomentaa romaaneja työkseen!",
       "standard": "En tiennytkään, että sinun siskosi suomentaa romaaneja työkseen!",
+      "show_standard": true,
+      "level": "B2",
       "english": "I didn't even know your sister translates novels into Finnish for a living!",
       "ipa_cue": "translative + possessive suffix",
       "audio": "audio/g05_e2.mp3",
@@ -2398,6 +2656,8 @@ window.MEDIA_NOTES_DATA = {
       "register": "adessive experiencer with 'mennä aikaa'",
       "finnish": "Meillä meni koko iltapäivä koota yks ainut kirjahylly.",
       "standard": "Meillä meni koko iltapäivä koota yksi ainoa kirjahylly.",
+      "show_standard": true,
+      "level": "B2",
       "english": "It took us the whole afternoon to assemble one single bookshelf.",
       "ipa_cue": "adessive experiencer with 'mennä aikaa'",
       "audio": "audio/g05_e3.mp3",
@@ -2411,6 +2671,8 @@ window.MEDIA_NOTES_DATA = {
       "register": "toimiiks / oisko",
       "finnish": "Toimiiks täällä wifi, vai oisko parempi jakaa netti puhelimesta?",
       "standard": "Toimiiko täällä wifi, vai olisiko parempi jakaa netti puhelimesta?",
+      "show_standard": true,
+      "level": "B1",
       "english": "Does the Wi-Fi work here, or would it be better to hotspot from a phone?",
       "ipa_cue": "toimiiks / oisko",
       "audio": "audio/g06_e1.mp3",
@@ -2424,6 +2686,8 @@ window.MEDIA_NOTES_DATA = {
       "register": "voithan sä (helpful suggestion)",
       "finnish": "Voithan sä jättää pyörän meidän sisäpihalle yöks, jos alkaa sataa.",
       "standard": "Voithan sinä jättää pyörän meidän sisäpihallemme yöksi, jos alkaa sataa.",
+      "show_standard": true,
+      "level": "B1",
       "english": "You can always leave your bike in our courtyard overnight if it starts raining.",
       "ipa_cue": "voithan sä (helpful suggestion)",
       "audio": "audio/g06_e2.mp3",
@@ -2437,6 +2701,8 @@ window.MEDIA_NOTES_DATA = {
       "register": "eihän (incredulous pushback)",
       "finnish": "Eihän me voida peruu koko reissua pelkän pienen sateen takia!",
       "standard": "Eihän me voida perua koko matkaa pelkän pienen sateen takia!",
+      "show_standard": true,
+      "level": "B1",
       "english": "Surely we can't cancel the whole trip just because of a little rain!",
       "ipa_cue": "eihän (incredulous pushback)",
       "audio": "audio/g06_e3.mp3",
@@ -2450,6 +2716,8 @@ window.MEDIA_NOTES_DATA = {
       "register": "postata & tägätä",
       "finnish": "Älä postaa tota kuvaa vielä, ja jos postaat, niin älä ainakaan tägää mua!",
       "standard": "Älä julkaise tuota kuvaa vielä, ja jos julkaiset, niin älä ainakaan merkitse minua!",
+      "show_standard": true,
+      "level": "B1",
       "english": "Don't post that photo yet, and if you do, at least don't tag me!",
       "ipa_cue": "postata & tägätä",
       "audio": "audio/g07_e1.mp3",
@@ -2460,11 +2728,13 @@ window.MEDIA_NOTES_DATA = {
       "group": "grammar",
       "group_label": "Puhekieli Grammar",
       "term": "Finglish Type 4 Verbs (-ata): postata, tägätä, jeesata, roudata, bailata",
-      "register": "bailata + 3rd inf. inessive (-massa)",
+      "register": "bailata + 3rd inf. illative (-maan)",
       "finnish": "En jaksa enää lähtee mihinkään yökerhoon bailaamaan kahteen asti.",
       "standard": "En jaksa enää lähteä mihinkään yökerhoon juhlimaan kello kahteen asti.",
+      "show_standard": true,
+      "level": "B1",
       "english": "I don't have the energy anymore to go out clubbing until two in the morning.",
-      "ipa_cue": "bailata + 3rd inf. inessive (-massa)",
+      "ipa_cue": "bailata + 3rd inf. illative (-maan)",
       "audio": "audio/g07_e2.mp3",
       "slow_audio": "audio/g07_e2_slow.mp3"
     },
@@ -2476,6 +2746,8 @@ window.MEDIA_NOTES_DATA = {
       "register": "treenata (= harjoitella)",
       "finnish": "Meidän harrastajateatteri treenaa uutta näytelmää kolme kertaa viikossa.",
       "standard": "Meidän harrastajateatterimme harjoittelee uutta näytelmää kolme kertaa viikossa.",
+      "show_standard": true,
+      "level": "B1",
       "english": "Our amateur theater group rehearses the new play three times a week.",
       "ipa_cue": "treenata (= harjoitella)",
       "audio": "audio/g07_e3.mp3",

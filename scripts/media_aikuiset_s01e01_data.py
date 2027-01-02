@@ -17,23 +17,23 @@ META = {
     "short_title": "Aikuiset · S01E01",
     "card_title": "Helsinki Puhekieli, Café Rivalries, Dating Nuances & Finnish Everyday Idioms",
     "card_summary": (
-        "Original, copyright-safe full-episode study notes spanning all three acts of Aikuiset S01E01 ('Oona'): "
+        "Original, copyright-safe full-episode study notes spanning all three acts of Aikuiset S01E01: "
         "48 high-leverage B1–C1 expressions and idioms (skoolata, tapailla, olla poissa pelistä, törkeä, "
         "vetää perseet, mennä konkurssiin, umpihome, porttikielto, olla tässä, tulla vastaan, uhrautua, "
         "olla asian yläpuolella, kierrättää, syyllistää, säälittää…), 7 spoken Finnish (puhekieli) grammar pillars, "
         "14 Helsinki & Finnish cultural notes (Kallio vs. Punavuori, Kokkola, hometalo, putkiremppa, erojuhlat…), "
         "10 spoken-reduction ear checks, and 8 real-life speaking reflexes — every sentence paired with "
-        "kirjakieli, full English translation, and Noora & Harri neural audio."
+        "kirjakieli, full English translation, and native Finnish neural audio."
     ),
     "title": "Aikuiset S01E01 — Helsinki Puhekieli, Café Rivalries & Everyday Spoken Finnish",
     "lead": (
-        "Original, copyright-safe full-episode study notes spanning all three acts of Aikuiset (S01E01, 'Oona'): "
+        "Original, copyright-safe full-episode study notes spanning all three acts of Aikuiset (S01E01): "
         "48 high-ROI spoken expressions and idioms, 7 pillars of authentic Helsinki puhekieli grammar, "
         "14 slang & cultural notes, 10 ear checks, and 8 speaking reflex drills — every sentence paired with "
         "canonical kirjakieli, full English translation, and native Finnish neural audio."
     ),
     "context_summary": (
-        "Set in Helsinki's bohemian Kallio district, Aikuiset follows twenty-something café owner Oona as she tries "
+        "Set in Helsinki's bohemian Kallio district, Aikuiset follows twenty-something café owner as she tries "
         "to project effortless 'adulthood' while everything quietly unravels around her: throwing a breakup party for "
         "her ex only to learn he and his new girlfriend are opening a rival café in upscale Punavuori, spiraling over "
         "whether her virtuous new date is 'too good' for her, and taking in her father when his house turns out to be "
@@ -289,7 +289,7 @@ VOCAB_ITEMS = [
         "english": "A walk in the fresh air and a good coffee always cheer things up a bit.",
         "ipa_cue": "raittiissa (inessive of raitis, 'fresh') · piristää (singular verb in speech)",
         "voice": "M",
-        "has_reduction": False,
+        "has_reduction": True,
     },
     {
         "id": "v16",
@@ -319,7 +319,7 @@ VOCAB_ITEMS = [
         "english": "Okay, the coffee's poured now, so let's get straight to the point.",
         "ipa_cue": "mennäänpä = passive imperative ('let's go') + softening clitic -pä",
         "voice": "M",
-        "has_reduction": False,
+        "has_reduction": True,
     },
     {
         "id": "v18",
@@ -623,7 +623,7 @@ VOCAB_ITEMS = [
         "english": "I'm trying to put my phone away and really be present in the moment all weekend.",
         "ipa_cue": "läsnä ('present') + oleva (present active participle of olla)",
         "voice": "F",
-        "has_reduction": False,
+        "has_reduction": True,
     },
     {
         "id": "v38",
@@ -638,7 +638,7 @@ VOCAB_ITEMS = [
         "english": "That café has a really laid-back atmosphere and friendly service.",
         "ipa_cue": "gradation: rento : rennon · ottaa rennosti ('to take it easy')",
         "voice": "M",
-        "has_reduction": False,
+        "has_reduction": True,
     },
     {
         "id": "v39",
@@ -1208,150 +1208,150 @@ CULTURAL_NOTES = [
 EAR_DRILLS = [
     {
         "id": "ear01",
-        "question": "Listen carefully — what is the speaker apologizing for?",
+        "question": "What is the speaker apologizing for?",
         "spoken": "Anteeks, että me puhutaan tällasii juttuja ruokapöydässä.",
         "standard": "Anteeksi, että me puhumme tällaisia asioita ruokapöydässä.",
         "english": "Sorry that we're talking about things like this at the dinner table.",
         "options": [
-            "Being late to the dinner table",
-            "Talking about this kind of stuff at the dinner table",
-            "Forgetting to bring bread to the table",
-        ],
+            "Arriving so late for dinner",
+            "Discussing such things over dinner",
+            "Leaving food on the dinner table",
+                   ],
         "correct": 1,
         "explain": "'me puhutaan' = passive 1pl ('we talk'), and 'tällasii' = spoken partitive plural of 'tällaisia' ('things like this').",
         "voice": "F",
     },
     {
         "id": "ear02",
-        "question": "Listen closely — what question is being asked?",
+        "question": "What is the speaker asking?",
         "spoken": "Kauan te ootte oikeestaan tapaillu?",
         "standard": "Kuinka kauan te olette oikeastaan tapailleet?",
         "english": "How long have you two actually been seeing each other?",
         "options": [
-            "Where did you first meet each other?",
-            "How long have you actually been dating/seeing each other?",
-            "When are you going to move in together?",
-        ],
+            "Where did you two first meet?",
+            "How long have you two been dating?",
+            "When are you two moving in together?",
+                   ],
         "correct": 1,
-        "explain": "'Kauan' drops 'kuinka', 'ootte' = olette, and 'tapaillu' drops '-eet' from 'tapailleet' (tapailla = to date).",
+        "explain": "'Kauan' drops 'kuinka', 'ootte' = olette, and 'tapaillu' is the spoken form used here for 'tapailleet' (tapailla = to date).",
         "voice": "F",
     },
     {
         "id": "ear03",
-        "question": "What does the speaker say they will do tomorrow?",
+        "question": "What does the speaker plan to do?",
         "spoken": "Mä tuun hakee mun takin huomenna heti aamusta.",
         "standard": "Minä tulen hakemaan takkini huomenna heti aamusta.",
         "english": "I'll come pick up my coat tomorrow first thing in the morning.",
         "options": [
-            "Buy a new coat tomorrow morning",
-            "Come pick up their coat first thing tomorrow morning",
-            "Wash their coat before tomorrow morning",
-        ],
+            "Buy a new coat tomorrow afternoon",
+            "Pick up their coat early tomorrow",
+            "Return a borrowed coat this evening",
+                   ],
         "correct": 1,
         "explain": "'tuun hakee' compresses 'tulen hakemaan' — a hallmark short 3rd infinitive in Helsinki puhekieli.",
         "voice": "M",
     },
     {
         "id": "ear04",
-        "question": "What happened to the house according to the speaker?",
+        "question": "What is the speaker's complaint?",
         "spoken": "No en mä voi asuu siellä, kun koko talo on ihan umpihomeessa.",
         "standard": "No en minä voi asua siellä, kun koko talo on täysin umpihomeessa.",
         "english": "Well I can't live there, since the whole house is completely riddled with mold.",
         "options": [
-            "The house is too far from the city center",
-            "The whole house is completely full of mold",
-            "The house is undergoing a plumbing renovation",
-        ],
+            "The rent is far too high",
+            "The whole house is full of mold",
+            "The neighbors are far too noisy",
+                   ],
         "correct": 1,
         "explain": "'asuu' = asua (spoken vowel assimilation), and 'umpihomeessa' = umpi- ('utterly') + home ('mold').",
         "voice": "M",
     },
     {
         "id": "ear05",
-        "question": "How is the speaker ending the conversation?",
+        "question": "What is the speaker saying?",
         "spoken": "No niin, tää oli varmaan sitten tässä tältä päivältä.",
         "standard": "No niin, tämä oli varmaan sitten tässä tältä päivältä.",
         "english": "Alright then, I guess that wraps it up for today.",
         "options": [
-            "Saying they need one more hour today",
-            "Saying that's a wrap / we're done for today",
-            "Asking where to meet tomorrow",
-        ],
+            "They need another hour to finish",
+            "They guess that's it for today",
+            "They want to start over again",
+                   ],
         "correct": 1,
         "explain": "'olla tässä' ('to be right here / finished') is the quintessential understated Finnish wrap-up phrase.",
         "voice": "M",
     },
     {
         "id": "ear06",
-        "question": "What does the speaker ask with a playful sarcastic edge?",
+        "question": "What does the speaker want?",
         "spoken": "Voisit sä nyt uhrautua sen verran, et tuot mulle lasin vettä?",
         "standard": "Voisitko sinä nyt uhrautua sen verran, että tuot minulle lasin vettä?",
         "english": "Could you make the sacrifice of bringing me a glass of water?",
         "options": [
-            "Whether they could kindly bring a glass of water (jokingly calling it a 'sacrifice')",
-            "Whether they forgot to pay for the water",
-            "Whether the tap water is safe to drink",
-        ],
+            "To be brought a glass of water",
+            "To be poured another cup of coffee",
+            "To have the window opened a little",
+                   ],
         "correct": 0,
         "explain": "'voisit sä' = voisitko sinä, 'uhrautua' = to sacrifice oneself, 'sen verran' = that much / enough to.",
         "voice": "F",
     },
     {
         "id": "ear07",
-        "question": "What is the speaker's stance on the drama?",
+        "question": "How does the speaker feel about the matter?",
         "spoken": "Mä oon nyt sen verran tän asian yläpuolella, etten jaksa miettii sitä.",
         "standard": "Minä olen nyt sen verran tämän asian yläpuolella, etten jaksa miettiä sitä.",
         "english": "I'm so above this issue now that I can't be bothered thinking about it.",
         "options": [
-            "They feel completely overwhelmed by the issue",
-            "They feel above the issue and can't be bothered thinking about it",
-            "They want to discuss the issue in detail tonight",
-        ],
+            "They feel completely overwhelmed by it",
+            "They feel above it and won't dwell on it",
+            "They feel hurt and want to talk it through",
+                   ],
         "correct": 1,
         "explain": "'olla asian yläpuolella' = to rise above something; 'miettii' = miettiä (vowel assimilation).",
         "voice": "F",
     },
     {
         "id": "ear08",
-        "question": "What does the speaker order at the counter?",
+        "question": "What does the speaker ask for?",
         "spoken": "Tota, saisinks mä yhen ison suodatinkahvin ja laskun samalla?",
         "standard": "Tuota, saisinko minä yhden ison suodatinkahvin ja laskun samalla?",
         "english": "Um, could I get one large filter coffee and the check at the same time?",
         "options": [
-            "Two espressos to drink in",
-            "One large filter coffee and the bill at the same time",
-            "A refill of oat milk for free",
-        ],
+            "A small latte and a receipt for work",
+            "A large filter coffee and the bill",
+            "Two filter coffees to take away",
+                   ],
         "correct": 1,
         "explain": "'saisinks mä' = saisinko minä, 'yhen' = yhden (dropped -d-), 'suodatinkahvi' = filter coffee.",
         "voice": "M",
     },
     {
         "id": "ear09",
-        "question": "What accusation is the speaker making?",
+        "question": "What does the speaker accuse the other person of?",
         "spoken": "Tätä mä just tarkotan, kun sä aina syyllistät mua joka asiasta.",
         "standard": "Tätä minä juuri tarkoitan, kun sinä aina syyllistät minua joka asiasta.",
         "english": "This is exactly what I mean when you always guilt-trip me about everything.",
         "options": [
-            "You always praise me for everything",
-            "You always guilt-trip me about everything",
-            "You never remind me about anything",
-        ],
+            "Always interrupting them in conversations",
+            "Always making them feel guilty about everything",
+            "Always ignoring their advice on everything",
+                   ],
         "correct": 1,
         "explain": "'just tarkotan' = juuri tarkoitan; 'syyllistät mua' = you guilt-trip me (syyllistää + partitive).",
         "voice": "F",
     },
     {
         "id": "ear10",
-        "question": "How does the speaker react to the news?",
+        "question": "How does the speaker react?",
         "spoken": "Oikeesti? No tuo on kyllä ihan sairaan kova juttu!",
         "standard": "Oikeasti? No tuo on kyllä aivan valtavan hieno asia!",
         "english": "Really? Well that's seriously badass / super impressive!",
         "options": [
-            "They think it's a terrible mistake",
-            "They think it's really impressive / awesome",
-            "They don't believe it happened",
-        ],
+            "They find the news quite worrying",
+            "They find the news really impressive",
+            "They find the news rather disappointing",
+                   ],
         "correct": 1,
         "explain": "'kova' (literally 'hard') + intensifier 'sairaan' ('insanely') is enthusiastic spoken Finnish praise.",
         "voice": "M",
