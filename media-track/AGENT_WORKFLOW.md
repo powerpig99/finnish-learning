@@ -28,8 +28,13 @@ One resumable loop processes any Finnish TV episode, feature film, or audio-only
      ```
 
 3. **Optional — Public `Media Immersion Notes`:**
-   - Author a curated highlight set (~40–65 Finnish expressions; copyright-safe original sentences for third-party TV/film, or `own_authored=True` + `media_type="podcast"` + `group_key` for own-authored podcasts) in `scripts/media_<slug>_data.py`.
+   - Author a curated highlight set (up to 60 Finnish expressions, a ceiling; prefer fewer high-value ones; copyright-safe original sentences for third-party TV/film, or `own_authored=True` + `media_type="podcast"` + `group_key` for own-authored podcasts) in `scripts/media_<slug>_data.py`.
    - Verify schema, `has_reduction` parity, & full-field copyright safety (for non-`own_authored` guides: 0 exact/4-gram/character-name overlaps across study sentences and all prose/metadata fields against `aligned_lines.json`) with `uv run --directory media-track python ../scripts/build_media_notes.py <slug> --verify-only`, then run `uv run --directory media-track python ../scripts/build_media_notes.py <slug>` — verifies automatically, synthesizes `fi-FI-NooraNeural` MP3s (`max_retries=0`, dual-voice ready via `VOICES` when `HarriNeural` stabilizes; reuses `media-track/.venv`), writes `media-notes/<slug>/{data.js,index.html}` against shared `media-notes/assets/`, and auto-updates `media-notes/catalog.js`. Listen-verify tricky TTS clips via a single concatenated ffmpeg QA reel.
+   - Follow the authoring guidelines in the docstring of `scripts/build_media_notes.py`. Keep ear-drill options similar in length, put explanations in `explain`, and don't quote the audio in `question`; verification fails otherwise. Write `standard` as the same sentence in kirjakieli.
+   - Verification prints non-blocking advisories for oversized guides, rare words, near-duplicates from earlier guides and `-mattom-` stems. `--quiet-advisories` shows counts only.
+   - A local build stores B1/B2/C1 tags for new terms in `scripts/media_levels.json`; commit it with the guide. Set `"level"` or `"show_standard"` on an item to override.
+   - Rebuilds regenerate only missing clips or clips whose spoken text changed. Use `--all` for every guide, `--no-tts` to rebuild data and HTML only, `--episodes-dir PATH` for transcripts outside the checkout, and `--require-transcript` to fail when one is missing.
+   - Before pushing, run `python3 scripts/build_media_notes.py --verify-only --all --quiet-advisories`, `python3 scripts/check_site.py` and `python3 -m unittest discover -s scripts -p 'media_*_test.py'`. GitHub Pages deploys only after these pass.
 
 4. **Preview Locally (One HTTP Origin — Avoids Safari `file://` Restrictions):**
    ```bash
