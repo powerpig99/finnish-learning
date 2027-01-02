@@ -86,6 +86,7 @@ class NlpConfig(BaseModel):
     seed_top_n_default: int = 3000
     srt_clean_match_threshold: float = 0.92
     srt_drift_sync_threshold_ms: int = 250
+    proofread_audio_only: bool = True
     min_words: int = 2
     max_words: int = 16
     min_duration_sec: float = 1.0
@@ -149,10 +150,47 @@ class AnkiConfig(BaseModel):
     auto_launch_anki: bool = True
     auto_launch_wait_sec: int = 15
     auto_sync_ankiweb: bool = True
+    add_notes_batch_size: int = Field(default=50, ge=1)
+    add_notes_timeout_sec: float = 120.0
     genanki_model_id: int = 1847293001
     genanki_deck_id: int = 2048919001
     genanki_model_id_3mode: int = 1847293002
     genanki_deck_id_3mode: int = 2048919002
+
+
+CardMode = Literal["1mode", "3mode"]
+SlowTtsMode = Literal["spoken_reduction", "all", "off"]
+
+
+class EpisodePreset(BaseModel):
+    """Default per-episode settings for episode ids starting with `prefix`."""
+
+    prefix: str
+    deck: str | None = None
+    card_mode: CardMode | None = None
+    slow_tts_mode: SlowTtsMode | None = None
+
+
+def _default_presets() -> list[EpisodePreset]:
+    return [
+        EpisodePreset(
+            prefix="not_a_toe_",
+            deck="Finnish::MediaImmersion::Not a ToE",
+            card_mode="3mode",
+            slow_tts_mode="all",
+        )
+    ]
+
+
+class BackupConfig(BaseModel):
+    dir: str | None = None          # None -> data/backups; FI_PIPE_BACKUP_DIR overrides
+    keep: int = Field(default=10, ge=1)
+    auto_snapshot: bool = True
+    auto_keep: int = Field(default=5, ge=1)
+
+
+class ServeConfig(BaseModel):
+    extra_static_dirs: list[str] = Field(default_factory=list)
 
 
 class PipelineConfig(BaseModel):
@@ -161,6 +199,9 @@ class PipelineConfig(BaseModel):
     nlp: NlpConfig = Field(default_factory=NlpConfig)
     media: MediaConfig = Field(default_factory=MediaConfig)
     anki: AnkiConfig = Field(default_factory=AnkiConfig)
+    backup: BackupConfig = Field(default_factory=BackupConfig)
+    serve: ServeConfig = Field(default_factory=ServeConfig)
+    episode_presets: list[EpisodePreset] = Field(default_factory=_default_presets)
 
     @property
     def root_dir(self) -> Path:

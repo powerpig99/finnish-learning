@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 from concurrent.futures import ThreadPoolExecutor
+import re
 import shutil
 import subprocess
 import tempfile
@@ -12,7 +13,9 @@ from pathlib import Path
 
 from rich.console import Console
 
+from fi_media.backup import atomic_write_text
 from fi_media.config import PipelineConfig
+from fi_media.episode_settings import infer_settings
 from fi_media.models import (
     AlignedEpisodeDocument,
     AlignedLine,
@@ -30,6 +33,10 @@ TTS_REPLACEMENTS: list[tuple[str, str]] = [
     (" → ", " ... "),
     (" -> ", " ... "),
 ]
+
+
+# fi-FI-NooraNeural sometimes splits back-vowel -mattom- stems ("horjumattomalla").
+TTS_RISKY_STEM_RE = re.compile(r"\w*mattom\w+", re.IGNORECASE)
 
 
 def prepare_tts_text(text: str) -> str:
@@ -338,6 +345,12 @@ def synthesize_slow_audio(
             f"[cyan]Synthesizing {len(jobs)} Finnish SlowAudio clip(s) via edge-tts ({tts_cfg.slow_rate})...[/cyan]"
         )
         asyncio.run(_synthesize_edge_tts_jobs(jobs, fallback_voice=tts_cfg.voice_f))
+        risky = [f"{out.name} ({m.group(0)})" for text, _, _, out in jobs if (m := TTS_RISKY_STEM_RE.search(text))]
+        if risky:
+            console.print(
+                f"  [yellow]Spot-check {len(risky)} SlowAudio clip(s): Edge TTS can misread -mattom- stems: "
+                f"{', '.join(risky)}[/yellow]"
+            )
     return len(jobs)
 
 
@@ -584,8 +597,10 @@ def build_chunk_media(
             for card, fut in futs:
                 card.screenshot_file = fut.result().name
 
+    if slow_tts_mode is None and cfg.media.slow_tts.enabled:
+        slow_tts_mode = infer_settings(episode_id, cfg).slow_tts_mode
     synthesize_slow_audio(approved_doc.cards, media_dir, cfg, mode_override=slow_tts_mode)
-    approved_path.write_text(approved_doc.model_dump_json(indent=2), encoding="utf-8")
+    atomic_write_text(approved_path, approved_doc.model_dump_json(indent=2))
 
     condensed_path: Path | None = None
     if build_condensed:

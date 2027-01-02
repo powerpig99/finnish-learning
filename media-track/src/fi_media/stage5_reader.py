@@ -2,11 +2,8 @@
 
 from __future__ import annotations
 
-import functools
-import http.server
 import json
 import shutil
-import socketserver
 import webbrowser
 from pathlib import Path
 
@@ -20,6 +17,7 @@ from fi_media.models import (
     CandidatesDocument,
     GuideTaskResponse,
 )
+from fi_media.server import PreviewServer
 from fi_media.stage4_guide import format_timestamp, scope_suffix
 
 console = Console()
@@ -286,7 +284,7 @@ def serve_episode_reader(
     open_browser: bool = False,
 ) -> None:
     """
-    Serve the full workspace root on 127.0.0.1 so Hub, public Media Notes,
+    Serve the public workspace pages on 127.0.0.1 so Hub, public Media Notes,
     and every private local Episode Workbook share one local HTTP origin.
     """
     serve_root = cfg.repo_root
@@ -295,8 +293,6 @@ def serve_episode_reader(
         if not ep_out.exists():
             raise FileNotFoundError(f"Output directory not found: {ep_out}. Run `build-media` or `run` first.")
 
-    handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=str(serve_root))
-    socketserver.TCPServer.allow_reuse_address = True
     base = f"http://127.0.0.1:{port}"
     target_url = (
         f"{base}/media-track/episodes/{episode_id}/output/index.html"
@@ -304,7 +300,10 @@ def serve_episode_reader(
         else f"{base}/index.html"
     )
 
-    with socketserver.TCPServer(("127.0.0.1", port), handler) as httpd:
+    server = PreviewServer(
+        serve_root, port, extra_dirs=cfg.serve.extra_static_dirs, reader_assets=cfg.templates_dir / "reader"
+    )
+    with server as httpd:
         console.print(f"[green]Local Finnish Companion Preview Server ({serve_root}) — Ctrl+C to stop[/green]")
         console.print(f"  • Hub & Public Notes : {base}/index.html")
         if cfg.episodes_dir.exists():
